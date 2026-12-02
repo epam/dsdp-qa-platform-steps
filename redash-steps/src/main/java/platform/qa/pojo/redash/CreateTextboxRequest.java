@@ -27,20 +27,20 @@ import platform.qa.entities.IEntity;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreateTextboxRequest implements IEntity {
-    private TextboxOptions options;
-    private String text;
-    private long id;
-    private int width;
-    private int dashboard_id;
-    private Integer visualization_id;
+  private TextboxOptions options;
+  private String text;
+  private long id;
+  private int width;
+  private int dashboard_id;
+  private Integer visualization_id;
 
-    public static CreateTextboxRequest getRequest(String text, int dashboardId) {
-        return CreateTextboxRequest.builder()
-                .text(text)
-                .dashboard_id(dashboardId)
-                .id(System.currentTimeMillis())
-                .width(1)
-                .options(TextboxOptions.getTextBoxOptions())
-                .build();
-    }
+  public static CreateTextboxRequest getRequest(String text, int dashboardId) {
+    return CreateTextboxRequest.builder()
+        .text(text)
+        .dashboard_id(dashboardId)
+        .id(System.currentTimeMillis())
+        .width(1)
+        .options(TextboxOptions.getTextBoxOptions())
+        .build();
+  }
 }

@@ -11,9 +11,8 @@ import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.*;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
-import platform.qa.registry.management.dto.response.ErrorBody;
-import platform.qa.registry.management.dto.response.ErrorResponse;
 import platform.qa.registry.management.dto.response.GlobalSettings;
+import platform.qa.registry.management.dto.response.ValidationErrorResponse;
 
 class MasterGlobalSettingsApiStepsTest {
 
@@ -40,20 +39,12 @@ class MasterGlobalSettingsApiStepsTest {
     steps = new MasterGlobalSettingsApiSteps(service);
   }
 
-  // -------------------------------------------------------------
-  // Helper for JSON error
-  // -------------------------------------------------------------
-  private String jsonError(String msg) throws Exception {
-    return mapper.writeValueAsString(
-        ErrorResponse.builder()
-            .error(
-                ErrorBody.builder()
-                    .message(msg)
-                    .traceId("123")
-                    .code("ERR")
-                    .details("details")
-                    .build())
-            .build());
+  private ValidationErrorResponse buildError() {
+    ValidationErrorResponse error = new ValidationErrorResponse();
+    error.setMessage("ERR");
+    error.setCode("unauthorized");
+    error.setTraceId("123");
+    return error;
   }
 
   // =============================================================
@@ -95,11 +86,11 @@ class MasterGlobalSettingsApiStepsTest {
                 aResponse()
                     .withStatus(HttpStatus.SC_UNAUTHORIZED)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(jsonError("unauthorized"))));
+                    .withBody(mapper.writeValueAsString(buildError()))));
 
-    ErrorResponse resp = steps.getMasterGlobalSettingsUnauthorized();
+    ValidationErrorResponse resp = steps.getMasterGlobalSettingsUnauthorized();
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getCode()).isEqualTo("unauthorized");
   }
 
   // =============================================================

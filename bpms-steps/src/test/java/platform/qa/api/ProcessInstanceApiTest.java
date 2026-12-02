@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.*;
 import platform.qa.entities.Instance;
-import platform.qa.entities.InstanceHistory;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
 
@@ -181,22 +180,6 @@ class ProcessInstanceApiTest {
   }
 
   @Test
-  @SuppressWarnings("deprecation")
-  void testGetProcessInstanceHistoryById_success() {
-    stubFor(
-        get(urlEqualTo("/api/history/process-instance/HIST1"))
-            .willReturn(
-                okJson(
-                    """
-                                        {"id":"HIST1","state":"COMPLETED"}
-                                        """)));
-
-    InstanceHistory history = api.getProcessInstanceHistoryById("HIST1");
-
-    assertThat(history.getState()).isEqualTo("COMPLETED");
-  }
-
-  @Test
   void testGetProcessInstanceStateById_success() {
     stubFor(
         get(urlEqualTo("/api/history/process-instance/HIST2"))
@@ -209,5 +192,23 @@ class ProcessInstanceApiTest {
     String state = api.getProcessInstanceStateById("HIST2");
 
     assertThat(state).isEqualTo("ACTIVE");
+  }
+
+  @Test
+  void testDeleteProcessInstanceForCleanup_success() {
+    stubFor(
+        delete(urlPathEqualTo("/api/process-instance/INST_CLEAN"))
+            .withQueryParam("skipCustomListeners", equalTo("true"))
+            .withQueryParam("skipIoMappings", equalTo("true"))
+            .withQueryParam("failIfNotExists", equalTo("false"))
+            .willReturn(noContent()));
+
+    api.deleteProcessInstanceForCleanup("INST_CLEAN");
+
+    verify(
+        deleteRequestedFor(urlPathEqualTo("/api/process-instance/INST_CLEAN"))
+            .withQueryParam("skipCustomListeners", equalTo("true"))
+            .withQueryParam("skipIoMappings", equalTo("true"))
+            .withQueryParam("failIfNotExists", equalTo("false")));
   }
 }

@@ -81,6 +81,38 @@ class NewDigitalDocumentServiceApiTest {
     }
   }
 
+  @Test
+  void upload_withApplicationId_success() {
+
+    UploadDocumentResponse dto = new UploadDocumentResponse();
+    dto.setId("app-123");
+
+    mockFlow(dto, 200);
+
+    UploadDocumentResponse result = api.uploadDocumentWithApplicationId(file, "application-1");
+
+    assertThat(result.getId()).isEqualTo("app-123");
+
+    verify(spec).header("Application-Id", "application-1");
+    verify(spec).post("/v1alpha/documents");
+  }
+
+  @Test
+  void upload_withApplicationId_errorScenario() {
+
+    ErrorResponse err = new ErrorResponse();
+    err.setCode("BAD_REQUEST");
+
+    mockFlow(err, 400);
+
+    ErrorResponse result = api.uploadDocumentWithApplicationId(file, "application-1", 400);
+
+    assertThat(result.getCode()).isEqualTo("BAD_REQUEST");
+
+    verify(spec).header("Application-Id", "application-1");
+    verify(spec).post("/v1alpha/documents");
+  }
+
   // ================= uploadDocument(File, String) =================
 
   @Test
@@ -96,6 +128,86 @@ class NewDigitalDocumentServiceApiTest {
     assertThat(result.getId()).isEqualTo("321");
 
     verify(spec).multiPart("filename", "custom.pdf");
+  }
+
+  @Test
+  void uploadWithCustomNameAndContentType_success() {
+
+    UploadDocumentResponse dto = new UploadDocumentResponse();
+    dto.setId("456");
+
+    mockFlow(dto, 200);
+
+    UploadDocumentResponse result = api.uploadDocument(file, "application/pdf", "custom.pdf");
+
+    assertThat(result.getId()).isEqualTo("456");
+
+    verify(spec).multiPart(eq("file"), eq(file), eq("application/pdf"));
+    verify(spec).multiPart("filename", "custom.pdf");
+  }
+
+  // ================= uploadDocumentWithApplicationId(File, appId, customFilename)
+  // =================
+
+  @Test
+  void upload_withApplicationIdAndCustomFilename_success() {
+
+    UploadDocumentResponse dto = new UploadDocumentResponse();
+    dto.setId("app-custom-123");
+
+    mockFlow(dto, 200);
+
+    UploadDocumentResponse result =
+        api.uploadDocumentWithApplicationId(file, "application-1", "custom.pdf");
+
+    assertThat(result.getId()).isEqualTo("app-custom-123");
+
+    verify(spec).header("Application-Id", "application-1");
+    verify(spec).multiPart("filename", "custom.pdf");
+    verify(spec).post("/v1alpha/documents");
+  }
+
+  // ================= uploadDocumentWithApplicationId(File, appId, contentType, customFilename)
+  // =================
+
+  @Test
+  void upload_withApplicationIdContentTypeAndCustomFilename_success() {
+
+    UploadDocumentResponse dto = new UploadDocumentResponse();
+    dto.setId("app-ct-custom-456");
+
+    mockFlow(dto, 200);
+
+    UploadDocumentResponse result =
+        api.uploadDocumentWithApplicationId(file, "application-1", "application/pdf", "custom.pdf");
+
+    assertThat(result.getId()).isEqualTo("app-ct-custom-456");
+
+    verify(spec).header("Application-Id", "application-1");
+    verify(spec).multiPart(eq("file"), eq(file), eq("application/pdf"));
+    verify(spec).multiPart("filename", "custom.pdf");
+    verify(spec).post("/v1alpha/documents");
+  }
+
+  // ================= uploadDocumentWithApplicationId(File, appId, contentType, statusCode)
+  // =================
+
+  @Test
+  void upload_withApplicationIdAndContentType_errorScenario() {
+
+    ErrorResponse err = new ErrorResponse();
+    err.setCode("UNSUPPORTED_MEDIA_TYPE");
+
+    mockFlow(err, 415);
+
+    ErrorResponse result =
+        api.uploadDocumentWithApplicationId(file, "application-1", "app/custom", 415);
+
+    assertThat(result.getCode()).isEqualTo("UNSUPPORTED_MEDIA_TYPE");
+
+    verify(spec).header("Application-Id", "application-1");
+    verify(spec).multiPart(eq("file"), eq(file), eq("app/custom"));
+    verify(spec).post("/v1alpha/documents");
   }
 
   // ================= uploadDocument(File, status) =================

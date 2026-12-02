@@ -21,80 +21,64 @@ import static io.restassured.RestAssured.given;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
+import java.util.Map;
 import lombok.Getter;
 import platform.qa.entities.IEntity;
 import platform.qa.entities.Service;
 import platform.qa.pojo.redash.RedashUser;
 
-import java.util.Map;
-
-
 @Getter
 public class RedashClient {
-    private RequestSpecification requestSpec;
-    private Service service;
+  private final Service service;
+  private RequestSpecification requestSpec;
 
-    public RedashClient(Service redash, RedashUser user) {
-        service = redash;
+  public RedashClient(Service redash, RedashUser user) {
+    service = redash;
 
-        RequestSpecBuilder requestSpecBuilder = new RequestSpecBuilder();
-        requestSpecBuilder
-                .setBaseUri(redash.getUrl())
-                .setContentType(ContentType.JSON)
-                .addHeader("Authorization", user.getToken());
-        requestSpec = requestSpecBuilder.build();
-    }
+    RequestSpecBuilder requestSpecBuilder = new RequestSpecBuilder();
+    requestSpecBuilder
+        .setBaseUri(redash.getUrl())
+        .setContentType(ContentType.JSON)
+        .addHeader("Authorization", user.getToken());
+    requestSpec = requestSpecBuilder.build();
+  }
 
-    public RedashClient(Service redash) {
-        service = redash;
-    }
+  public RedashClient(Service redash) {
+    service = redash;
+  }
 
-    public Object getRequest(String url, String field) {
-        return given(getRequestSpecification(service))
-                .get(url)
-                .jsonPath()
-                .get(field);
-    }
+  public Object getRequest(String url, String field) {
+    return given(getRequestSpecification(service)).get(url).jsonPath().get(field);
+  }
 
-    public void emptyPostRequest(String url, Map<String, String> params) {
-        given(getRequestSpecification(service))
-                .queryParams(params)
-                .post(url);
-    }
+  public void emptyPostRequest(String url, Map<String, String> params) {
+    given(getRequestSpecification(service)).queryParams(params).post(url);
+  }
 
-    public Object postRequest(String url, IEntity query) {
-        return given(getRequestSpecification(service))
-                .body(query)
-                .post(url)
-                .jsonPath()
-                .get();
-    }
+  public Object postRequest(String url, IEntity query) {
+    return given(getRequestSpecification(service)).body(query).post(url).jsonPath().get();
+  }
 
-    public void postRequestToSpecificUrl(String url, IEntity body) {
-        RequestSpecBuilder specBuilder = new RequestSpecBuilder()
-                .setBaseUri(service.getUrl().replace("/reports/api/", ""))
-                .setContentType("multipart/form-data");
+  public void postRequestToSpecificUrl(String url, IEntity password) {
+    RequestSpecBuilder specBuilder =
+        new RequestSpecBuilder()
+            .setBaseUri(service.getUrl().replace("/reports/api/", ""))
+            .setContentType("multipart/form-data");
 
-        given(specBuilder.build())
-                .multiPart("password", "1231231231")
-                .post(url);
-    }
+    given(specBuilder.build()).multiPart("password", password.toString()).post(url);
+  }
 
-    public void deleteRequest(String url) {
-        given(getRequestSpecification(service))
-                .delete(url)
-                .jsonPath()
-                .get();
-    }
+  public void deleteRequest(String url) {
+    given(getRequestSpecification(service)).delete(url).jsonPath().get();
+  }
 
+  public RequestSpecification getRequestSpecification(Service redash) {
+    RequestSpecBuilder requestSpecBuilder = new RequestSpecBuilder();
+    requestSpecBuilder
+        .setBaseUri(redash.getUrl())
+        .setContentType(ContentType.JSON)
+        .addHeader("Authorization", redash.getToken());
 
-    public RequestSpecification getRequestSpecification(Service redash) {
-        RequestSpecBuilder requestSpecBuilder = new RequestSpecBuilder();
-        requestSpecBuilder
-                .setBaseUri(redash.getUrl())
-                .setContentType(ContentType.JSON)
-                .addHeader("Authorization", redash.getToken());
-
-        return requestSpecBuilder.build();
-    }
+    return requestSpecBuilder.build();
+  }
 }

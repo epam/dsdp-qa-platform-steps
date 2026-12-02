@@ -2,6 +2,7 @@ package platform.qa.registry.management.steps;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -10,8 +11,7 @@ import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.*;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
-import platform.qa.registry.management.dto.response.ErrorBody;
-import platform.qa.registry.management.dto.response.ErrorResponse;
+import platform.qa.registry.management.dto.response.ValidationErrorResponse;
 
 class CandidateBusinessProcessNegativeApiStepsTest {
 
@@ -38,20 +38,12 @@ class CandidateBusinessProcessNegativeApiStepsTest {
     steps = new CandidateBusinessProcessNegativeApiSteps(service);
   }
 
-  // ----------------------------------------------------------
-  // Helper: JSON Error
-  // ----------------------------------------------------------
   private String jsonError(String msg) throws Exception {
-    return mapper.writeValueAsString(
-        ErrorResponse.builder()
-            .error(
-                ErrorBody.builder()
-                    .message(msg)
-                    .code("ERR")
-                    .traceId("123")
-                    .details("details")
-                    .build())
-            .build());
+    ValidationErrorResponse err = new ValidationErrorResponse();
+    err.setTraceId("123");
+    err.setCode("ERR");
+    err.setMessage(msg);
+    return mapper.writeValueAsString(err);
   }
 
   // ----------------------------------------------------------
@@ -67,9 +59,10 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(jsonError("unauthorized"))));
 
-    ErrorResponse resp = steps.getBpContentUnauthorized("v1", "bp1");
+    ValidationErrorResponse resp = steps.getBpContentUnauthorized("v1", "bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getCode()).isEqualTo("ERR");
   }
 
   // ----------------------------------------------------------
@@ -85,9 +78,9 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(jsonError("method not allowed"))));
 
-    ErrorResponse resp = steps.getBpContentNotMethodAllowed("v1", "bp1");
+    ValidationErrorResponse resp = steps.getBpContentNotMethodAllowed("v1", "bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("method not allowed");
+    assertThat(resp.getMessage()).isEqualTo("method not allowed");
   }
 
   // ----------------------------------------------------------
@@ -103,9 +96,9 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(jsonError("not found"))));
 
-    ErrorResponse resp = steps.getBpContentNotFound("v1", "bp1");
+    ValidationErrorResponse resp = steps.getBpContentNotFound("v1", "bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("not found");
+    assertThat(resp.getMessage()).isEqualTo("not found");
   }
 
   // ----------------------------------------------------------
@@ -121,9 +114,9 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(jsonError("create unauthorized"))));
 
-    ErrorResponse resp = steps.createBpContentUnauthorized("v1", "<xml/>", "bp1");
+    ValidationErrorResponse resp = steps.createBpContentUnauthorized("v1", "<xml/>", "bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("create unauthorized");
+    assertThat(resp.getMessage()).isEqualTo("create unauthorized");
   }
 
   // ----------------------------------------------------------
@@ -139,9 +132,9 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(jsonError("update unauthorized"))));
 
-    ErrorResponse resp = steps.updateBpContentUnauthorized("v1", "<xml/>", "bp1");
+    ValidationErrorResponse resp = steps.updateBpContentUnauthorized("v1", "<xml/>", "bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("update unauthorized");
+    assertThat(resp.getMessage()).isEqualTo("update unauthorized");
   }
 
   // ----------------------------------------------------------
@@ -157,9 +150,9 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(jsonError("conflict update"))));
 
-    ErrorResponse resp = steps.updateBpContentConflict("v1", "<xml/>", "bp1");
+    ValidationErrorResponse resp = steps.updateBpContentConflict("v1", "<xml/>", "bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("conflict update");
+    assertThat(resp.getMessage()).isEqualTo("conflict update");
   }
 
   // ----------------------------------------------------------
@@ -174,7 +167,7 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withStatus(HttpStatus.SC_UNAUTHORIZED)
                     .withHeader("Content-Type", "application/json")));
 
-    steps.deleteBpContentUnauthorized("v1", "bp1");
+    assertDoesNotThrow(() -> steps.deleteBpContentUnauthorized("v1", "bp1"));
   }
 
   // ----------------------------------------------------------
@@ -189,7 +182,7 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withStatus(HttpStatus.SC_NOT_FOUND)
                     .withHeader("Content-Type", "application/json")));
 
-    steps.deleteBpContentNotFound("v1", "bp1");
+    assertDoesNotThrow(() -> steps.deleteBpContentNotFound("v1", "bp1"));
   }
 
   // ----------------------------------------------------------
@@ -204,6 +197,6 @@ class CandidateBusinessProcessNegativeApiStepsTest {
                     .withStatus(HttpStatus.SC_UNPROCESSABLE_ENTITY)
                     .withHeader("Content-Type", "application/json")));
 
-    steps.createBusinessProcessWithInvalidXml("v1", "{ bad xml }", "bp1");
+    assertDoesNotThrow(() -> steps.createBusinessProcessWithInvalidXml("v1", "{ bad xml }", "bp1"));
   }
 }

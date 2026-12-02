@@ -24,11 +24,11 @@ public class NotificationApi {
     private static final String NOTIFICATIONS_INBOX_ENDPOINT = "/api/notifications/inbox";
     private static final String NOTIFICATION_ACK_ENDPOINT = NOTIFICATIONS_INBOX_ENDPOINT + "/{id}/ack";
 
-    public NotificationApi(Service service, User user) {
+    public NotificationApi(Service service) {
         requestSpec = new RequestSpecBuilder()
                 .setContentType(ContentType.JSON)
                 .setBaseUri(service.getUrl())
-                .addHeader("X-Access-Token", user.getToken()).build();
+                .addHeader("X-Access-Token", service.getUser().getToken()).build();
     }
 
     /**
@@ -128,7 +128,7 @@ public class NotificationApi {
     public void acknowledgeNotification(String notificationId) {
         changeState(notificationId)
                 .then()
-                .statusCode(SC_NO_CONTENT);
+                .statusCode(SC_OK);
         log.info("Notification with ID: {} acknowledged successfully.", notificationId);
     }
 

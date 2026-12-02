@@ -27,6 +27,7 @@ import io.restassured.specification.RequestSpecification;
 import lombok.SneakyThrows;
 import lombok.extern.log4j.Log4j2;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 import platform.qa.entity.ErrorResponse;
 import platform.qa.entity.UploadDocumentResponse;
 
@@ -49,8 +50,7 @@ public class DigitalDocumentServiceApi {
                 .setBaseUri(digitalDocService.getUrl() + "documents")
                 .addHeader("x-forwarded-host", digitalDocService.getUrl())
                 .addHeader("X-Access-Token", digitalDocService.getUser().getToken())
-                .addHeader("X-XSRF-TOKEN", "Token")
-                .addHeader("Cookie", "XSRF-TOKEN=Token");
+                .addFilter(CsrfTokenFilter.INSTANCE);
 
         requestSpec = requestSpecBuilder.build();
     }

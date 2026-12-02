@@ -92,6 +92,35 @@ class DeploymentApiTest {
 
     assertThat(deployment.getId()).isEqualTo("DEPLOY123");
 
-    verify(postRequestedFor(urlEqualTo("/api/deployment/create")));
+    verify(
+        postRequestedFor(urlEqualTo("/api/deployment/create"))
+            .withRequestBody(containing("enable-duplicate-filtering"))
+            .withRequestBody(containing("true")));
+  }
+
+  @Test
+  void testCreateDeployment_duplicateFilteringDisabled() throws Exception {
+    stubFor(
+        post(urlEqualTo("/api/deployment/create"))
+            .willReturn(
+                okJson(
+                    """
+                                        {
+                                          "id":"DEPLOY124",
+                                          "name":"TestDeployment"
+                                        }
+                                        """)));
+
+    File tmpFile = Files.createTempFile("deploy", ".bpmn").toFile();
+    tmpFile.deleteOnExit();
+
+    Deployment deployment = api.createDeployment(tmpFile, "TestDeployment", false);
+
+    assertThat(deployment.getId()).isEqualTo("DEPLOY124");
+
+    verify(
+        postRequestedFor(urlEqualTo("/api/deployment/create"))
+            .withRequestBody(containing("enable-duplicate-filtering"))
+            .withRequestBody(containing("false")));
   }
 }

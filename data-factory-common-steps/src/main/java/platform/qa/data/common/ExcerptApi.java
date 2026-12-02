@@ -18,102 +18,100 @@ package platform.qa.data.common;
 
 import io.restassured.response.ExtractableResponse;
 import io.restassured.response.Response;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
 import lombok.SneakyThrows;
 import lombok.extern.log4j.Log4j2;
+import org.apache.http.HttpStatus;
 import platform.qa.data.entities.ExcerptFormats;
 import platform.qa.entities.Redis;
 import platform.qa.entities.Service;
 import platform.qa.pojo.common.ExportRequest;
 import platform.qa.rest.RestApiClient;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
-import java.util.List;
-
-/**
- * API to work with excerpts
- */
+/** API to work with excerpts */
 @Log4j2
 public class ExcerptApi {
-    private Service excerptService;
-    private SignatureSteps signatureSteps;
+  private static final String EXCERPTS = "excerpts";
+  private static final String EXCERPTS_STATUS = "/status";
+  private final Service excerptService;
+  private final SignatureSteps signatureSteps;
 
-    private static final String EXCERPTS = "excerpts";
-    private static final String EXCERPTS_STATUS = "/status";
+  public ExcerptApi(Service excerptService, Service digitalSignOps, List<Redis> signatureRedis) {
+    this.excerptService = excerptService;
+    signatureSteps = new SignatureSteps(excerptService, digitalSignOps, signatureRedis);
+  }
 
+  public String createExport(ExportRequest payload) {
+    log.info("Calling API to create excerpt");
+    String signatureId = signatureSteps.signRequest(payload);
 
-    public ExcerptApi(Service excerptService, Service digitalSignOps, List<Redis> signatureRedis) {
-        this.excerptService = excerptService;
-        signatureSteps = new SignatureSteps(excerptService, digitalSignOps, signatureRedis);
+    return new RestApiClient(excerptService, signatureId)
+        .postNegative(payload, EXCERPTS)
+        .then()
+        .statusCode(HttpStatus.SC_OK)
+        .extract()
+        .jsonPath()
+        .getString("excerptIdentifier");
+  }
+
+  public String getStatusOfExport(String id) {
+    log.info("Calling API to get status of excerpt with id:{}", id);
+
+    return new RestApiClient(excerptService)
+        .get(EXCERPTS + "/" + id + EXCERPTS_STATUS)
+        .then()
+        .statusCode(HttpStatus.SC_OK)
+        .extract()
+        .jsonPath()
+        .getString("status");
+  }
+
+  @SneakyThrows
+  public File getExport(String id) {
+    log.info("Calling API to download excerpt with id:{}", id);
+
+    byte[] bytes =
+        new RestApiClient(excerptService)
+            .get(id, EXCERPTS + "/")
+            .then()
+            .statusCode(HttpStatus.SC_OK)
+            .extract()
+            .asByteArray();
+
+    Path filePath = Paths.get("target", "report.pdf");
+
+    Files.write(filePath, bytes);
+
+    return filePath.toFile();
+  }
+
+  @SneakyThrows
+  public File getExport(String id, ExcerptFormats format) {
+    log.info("Calling API to download excerpt with id:{} in format:{}", id, format);
+
+    Path targetDir = Paths.get("target").toAbsolutePath().normalize();
+    Path filePath = targetDir.resolve("report." + format.getFormatName()).normalize();
+
+    if (!filePath.startsWith(targetDir)) {
+      throw new SecurityException("Resolved file path is outside target directory");
     }
 
-    public String createExport(ExportRequest payload) {
-        log.info("Виклик API створення витягу");
-        String signatureId = signatureSteps.signRequest(payload);
+    byte[] bytes =
+        new RestApiClient(excerptService).get(EXCERPTS + "/" + id).then().extract().asByteArray();
 
-        return new RestApiClient(excerptService, signatureId)
-                .postNegative(payload, EXCERPTS)
-                .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath()
-                .getString("excerptIdentifier");
-    }
+    Files.write(filePath, bytes);
 
-    public String getStatusOfExport(String id) {
-        log.info("Виклик API для отримання статусу за витягом {}", id);
+    return filePath.toFile();
+  }
 
-        return new RestApiClient(excerptService)
-                .get(EXCERPTS + "/" + id + EXCERPTS_STATUS)
-                .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath()
-                .getString("status");
-    }
+  public ExtractableResponse<Response> tryToCreateWithPayload(ExportRequest payload) {
+    log.info("Attempting to create excerpt:{}", payload);
+    String id = signatureSteps.signRequest(payload);
 
-    @SneakyThrows
-    public File getExport(String id) {
-        log.info("Виклик API для завантаження витягу з id {}", id);
-        byte[] bytes = new RestApiClient(excerptService)
-                .get(id, EXCERPTS + "/")
-                .then()
-                .statusCode(200)
-                .extract()
-                .asByteArray();
-
-        File file = new File("target/report.pdf");
-        file.createNewFile();
-        OutputStream outStream = new FileOutputStream(file);
-        outStream.write(bytes);
-        outStream.close();
-
-        return file;
-    }
-
-    @SneakyThrows
-    public File getExport(String id, ExcerptFormats format) {
-        log.info("Виклик API для завантаження витягу з id {} у форматі {}", id, format);
-
-        byte[] bytes = new RestApiClient(excerptService)
-                .get(EXCERPTS + "/" + id)
-                .then().extract().asByteArray();
-
-        File file = new File("target/report.".concat(format.getFormatName()));
-        file.createNewFile();
-        OutputStream outStream = new FileOutputStream(file);
-        outStream.write(bytes);
-        outStream.close();
-
-        return file;
-    }
-
-    public ExtractableResponse<Response> tryToCreateWithPayload(ExportRequest payload) {
-        log.info("Спроба створення витягу {}", payload);
-        String id = signatureSteps.signRequest(payload);
-
-        return new RestApiClient(excerptService, id).postNegative(payload, EXCERPTS)
-                .then().extract();
-    }
+    return new RestApiClient(excerptService, id).postNegative(payload, EXCERPTS).then().extract();
+  }
 }

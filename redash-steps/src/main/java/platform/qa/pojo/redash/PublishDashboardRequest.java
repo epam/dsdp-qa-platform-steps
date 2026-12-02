@@ -16,21 +16,21 @@
 
 package platform.qa.pojo.redash;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import platform.qa.entities.IEntity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class PublishDashboardRequest implements IEntity {
-    private int slug;
-    private String name;
-    @JsonProperty("is_draft")
-    private boolean isDraft;
+  private int slug;
+  private String name;
+
+  @JsonProperty("is_draft")
+  private boolean isDraft;
 }

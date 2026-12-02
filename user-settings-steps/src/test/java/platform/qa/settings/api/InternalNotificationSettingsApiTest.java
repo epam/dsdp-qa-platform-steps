@@ -119,9 +119,7 @@ class InternalNotificationSettingsApiTest {
             assertThat(response.getCreatedAt()).isEqualTo("2026-02-02T10:30:00");
 
             verify(postRequestedFor(urlEqualTo("/internalapi/settings/notifications"))
-                    .withHeader("X-Access-Token", equalTo("test-token-settings"))
-                    .withHeader("X-XSRF-TOKEN", equalTo("Token"))
-                    .withHeader("Cookie", equalTo("XSRF-TOKEN=Token")));
+                    .withHeader("X-Access-Token", equalTo("test-token-settings")));
         }
 
         @Test

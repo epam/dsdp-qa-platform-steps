@@ -5,10 +5,6 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.config.LogConfig.logConfig;
 import static org.apache.http.HttpStatus.SC_NO_CONTENT;
 import static org.apache.http.HttpStatus.SC_OK;
-import static platform.qa.usermanagement.constants.Constants.COOKIE_HEADER_NAME;
-import static platform.qa.usermanagement.constants.Constants.COOKIE_HEADER_VALUE;
-import static platform.qa.usermanagement.constants.Constants.XSRF_HEADER_NAME;
-import static platform.qa.usermanagement.constants.Constants.XSRF_HEADER_VALUE;
 import static platform.qa.usermanagement.constants.Constants.X_ACCESS_TOKEN_HEADER;
 
 import io.restassured.builder.RequestSpecBuilder;
@@ -16,6 +12,7 @@ import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import lombok.extern.log4j.Log4j2;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 import platform.qa.usermanagement.pojo.response.CompleteResponse;
 import platform.qa.usermanagement.pojo.response.CountResponse;
 import platform.qa.usermanagement.pojo.response.ErrorResponse;
@@ -40,8 +37,7 @@ public class UserTaskManagementApi {
                 .setBaseUri(taskMng.getUrl() + "user-task-management/api")
                 .setContentType(ContentType.JSON)
                 .addHeader(X_ACCESS_TOKEN_HEADER, taskMng.getUser().getToken())
-                .addHeader(XSRF_HEADER_NAME, XSRF_HEADER_VALUE)
-                .addHeader(COOKIE_HEADER_NAME, COOKIE_HEADER_VALUE);
+                .addFilter(CsrfTokenFilter.INSTANCE);
 
         requestSpec = requestSpecBuilder.build();
     }

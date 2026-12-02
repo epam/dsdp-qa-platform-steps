@@ -59,7 +59,7 @@ class DecisionDefinitionApiTest {
   @Test
   void testGetDecisionDefinitionById_success() {
     stubFor(
-        get(urlEqualTo("/api/decision-definition/id/DEC_ID"))
+        get(urlEqualTo("/api/decision-definition/DEC_ID"))
             .willReturn(
                 okJson(
                     """

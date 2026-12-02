@@ -20,6 +20,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.ToString;
 
+import java.util.List;
+import java.util.Map;
+
 @Data
 @ToString
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -29,4 +32,14 @@ public class DetailedErrorResponse {
   private String code;
   private String message;
   private String localizedMessage;
+  private Map<String, List<FieldError>> details;
+
+  @Data
+  @ToString
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public static class FieldError {
+    private String value;
+    private String field;
+    private String message;
+  }
 }

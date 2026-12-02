@@ -31,6 +31,7 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 
 @Log4j2
 public class FormSchemaProviderApi {
@@ -42,7 +43,7 @@ public class FormSchemaProviderApi {
   private final String baseUrl;
 
   public FormSchemaProviderApi(Service formSchema) {
-    this.baseUrl = formSchema.getUrl() + "/api";
+    this.baseUrl = StringUtils.appendIfMissing(formSchema.getUrl(), "/") + "api";
     RequestSpecBuilder requestSpecBuilder = new RequestSpecBuilder();
     requestSpecBuilder
         .setConfig(
@@ -54,8 +55,7 @@ public class FormSchemaProviderApi {
         .setBaseUri(this.baseUrl)
         .addHeader("Content-Type", "application/json")
         .addHeader(X_ACCESS_TOKEN, formSchema.getUser().getToken())
-        .addHeader("X-XSRF-TOKEN", "Token")
-        .addHeader("Cookie", "XSRF-TOKEN=Token");
+        .addFilter(CsrfTokenFilter.INSTANCE);
 
     requestSpec = requestSpecBuilder.build();
   }

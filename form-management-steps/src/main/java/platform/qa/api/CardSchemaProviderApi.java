@@ -13,8 +13,10 @@ import io.restassured.specification.RequestSpecification;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 
 @Log4j2
 public class CardSchemaProviderApi {
@@ -28,7 +30,7 @@ public class CardSchemaProviderApi {
   private final String baseUrl;
 
   public CardSchemaProviderApi(Service cardSchemaService) {
-    this.baseUrl = cardSchemaService.getUrl() + "/api";
+    this.baseUrl = StringUtils.appendIfMissing(cardSchemaService.getUrl(), "/") + "api";
 
     RequestSpecBuilder requestSpecBuilder = new RequestSpecBuilder();
     requestSpecBuilder
@@ -41,8 +43,7 @@ public class CardSchemaProviderApi {
         .setBaseUri(this.baseUrl)
         .addHeader("Content-Type", "application/json")
         .addHeader(X_ACCESS_TOKEN, cardSchemaService.getUser().getToken())
-        .addHeader("X-XSRF-TOKEN", "Token")
-        .addHeader("Cookie", "XSRF-TOKEN=Token");
+        .addFilter(CsrfTokenFilter.INSTANCE);
 
     requestSpec = requestSpecBuilder.build();
   }

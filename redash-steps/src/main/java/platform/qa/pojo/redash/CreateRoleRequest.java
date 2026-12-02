@@ -16,17 +16,16 @@
 
 package platform.qa.pojo.redash;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import platform.qa.entities.IEntity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateRoleRequest implements IEntity {
-    @JsonProperty("user_id")
-    private int userId;
+  @JsonProperty("user_id")
+  private int userId;
 }

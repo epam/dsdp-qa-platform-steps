@@ -2,6 +2,7 @@ package platform.qa.registry.management.steps;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -15,8 +16,7 @@ import platform.qa.entities.User;
 import platform.qa.registry.management.dto.request.form.CreateFormRequest;
 import platform.qa.registry.management.dto.request.form.Form;
 import platform.qa.registry.management.dto.response.EntityInfo;
-import platform.qa.registry.management.dto.response.ErrorBody;
-import platform.qa.registry.management.dto.response.ErrorResponse;
+import platform.qa.registry.management.dto.response.ValidationErrorResponse;
 
 class CandidateFormsApiStepsTest {
 
@@ -116,8 +116,10 @@ class CandidateFormsApiStepsTest {
   // ------------------------------------------------------------
   @Test
   void testGetFormUnauthorized() throws Exception {
-    ErrorResponse err =
-        new ErrorResponse(new ErrorBody("123", "unauthorized", null, "ERR", "details"));
+    ValidationErrorResponse err = new ValidationErrorResponse();
+    err.setTraceId("123");
+    err.setCode("ERR");
+    err.setMessage("unauthorized");
 
     stubFor(
         get(urlEqualTo("/versions/candidates/v1/forms/myForm"))
@@ -127,9 +129,11 @@ class CandidateFormsApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(mapper.writeValueAsString(err))));
 
-    ErrorResponse resp = steps.getFormContentByFormNameForVersionUnauthorized("myForm", "v1");
+    ValidationErrorResponse resp =
+        steps.getFormContentByFormNameForVersionUnauthorized("myForm", "v1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getCode()).isEqualTo("ERR");
   }
 
   // ------------------------------------------------------------
@@ -246,7 +250,7 @@ class CandidateFormsApiStepsTest {
         delete(urlEqualTo("/versions/candidates/v1/forms/myForm"))
             .willReturn(aResponse().withStatus(HttpStatus.SC_NO_CONTENT)));
 
-    steps.deleteFormFromVersionCandidate("myForm", "v1");
+    assertDoesNotThrow(() -> steps.deleteFormFromVersionCandidate("myForm", "v1"));
   }
 
   // ------------------------------------------------------------
@@ -258,6 +262,7 @@ class CandidateFormsApiStepsTest {
         delete(urlEqualTo("/versions/candidates/v1/forms/myForm"))
             .willReturn(aResponse().withStatus(HttpStatus.SC_NO_CONTENT)));
 
-    steps.deleteFormFromVersionCandidate("myForm", "v1", Map.of("h", "v"));
+    assertDoesNotThrow(
+        () -> steps.deleteFormFromVersionCandidate("myForm", "v1", Map.of("h", "v")));
   }
 }

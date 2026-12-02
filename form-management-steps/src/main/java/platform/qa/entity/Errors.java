@@ -17,18 +17,14 @@
 package platform.qa.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Errors{
-	private Display display;
-	private Name name;
-	private Title title;
-
-	@JsonProperty("[form]")
-	public Form form;
-	@JsonProperty("[form, card]")
-	public Form form_card;
+public class Errors {
+  private Display display;
+  private Name name;
+  private Title title;
+  private Type type;
+  private Form form;
 }

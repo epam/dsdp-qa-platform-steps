@@ -27,11 +27,11 @@ public class NotificationTemplateApi {
     private static final String TEMPLATE_BY_CHANNEL_AND_NAME_ENDPOINT = "/api/notifications/templates/{channel}:{name}";
     private static final String TEMPLATE_BY_ID_ENDPOINT = "/api/notifications/templates/{id}";
 
-    public NotificationTemplateApi(Service service, User user) {
+    public NotificationTemplateApi(Service service) {
         requestSpec = new RequestSpecBuilder()
                 .setContentType(ContentType.JSON)
                 .setBaseUri(service.getUrl())
-                .addHeader("X-Access-Token", user.getToken()).build();
+                .addHeader("X-Access-Token", service.getUser().getToken()).build();
     }
 
     /**

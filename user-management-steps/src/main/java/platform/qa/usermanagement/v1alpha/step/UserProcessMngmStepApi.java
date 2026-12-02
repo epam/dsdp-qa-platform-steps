@@ -4,10 +4,6 @@ import static io.restassured.RestAssured.config;
 import static io.restassured.RestAssured.given;
 import static io.restassured.config.LogConfig.logConfig;
 import static org.apache.http.HttpStatus.SC_OK;
-import static platform.qa.usermanagement.constants.Constants.COOKIE_HEADER_NAME;
-import static platform.qa.usermanagement.constants.Constants.COOKIE_HEADER_VALUE;
-import static platform.qa.usermanagement.constants.Constants.XSRF_HEADER_NAME;
-import static platform.qa.usermanagement.constants.Constants.XSRF_HEADER_VALUE;
 import static platform.qa.usermanagement.constants.Constants.X_ACCESS_TOKEN_HEADER;
 
 import io.qameta.allure.Step;
@@ -16,6 +12,7 @@ import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import lombok.extern.log4j.Log4j2;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 import platform.qa.usermanagement.pojo.response.StepResponse;
 import platform.qa.usermanagement.pojo.response.SubmitStepResponse;
 import platform.qa.usermanagement.pojo.response.ErrorResponse;
@@ -45,8 +42,7 @@ public class UserProcessMngmStepApi {
             .setBaseUri(service.getUrl())
             .setContentType(ContentType.JSON)
             .addHeader(X_ACCESS_TOKEN_HEADER, service.getUser().getToken())
-            .addHeader(XSRF_HEADER_NAME, XSRF_HEADER_VALUE)
-            .addHeader(COOKIE_HEADER_NAME, COOKIE_HEADER_VALUE);
+            .addFilter(CsrfTokenFilter.INSTANCE);
 
     requestSpec = requestSpecBuilder.build();
 }

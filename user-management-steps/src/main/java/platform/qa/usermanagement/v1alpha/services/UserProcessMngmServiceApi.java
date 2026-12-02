@@ -6,6 +6,7 @@ import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import lombok.extern.log4j.Log4j2;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 import platform.qa.usermanagement.pojo.response.CreateApplicationResponse;
 import platform.qa.usermanagement.pojo.response.ErrorResponse;
 
@@ -42,8 +43,7 @@ public class UserProcessMngmServiceApi {
             .setBaseUri(service.getUrl())
             .setContentType(ContentType.JSON)
             .addHeader(X_ACCESS_TOKEN_HEADER, service.getUser().getToken())
-            .addHeader(XSRF_HEADER_NAME, XSRF_HEADER_VALUE)
-            .addHeader(COOKIE_HEADER_NAME, COOKIE_HEADER_VALUE);
+            .addFilter(CsrfTokenFilter.INSTANCE);
 
     requestSpec = requestSpecBuilder.build();
 }

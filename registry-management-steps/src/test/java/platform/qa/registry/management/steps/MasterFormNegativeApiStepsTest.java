@@ -10,8 +10,7 @@ import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.*;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
-import platform.qa.registry.management.dto.response.ErrorBody;
-import platform.qa.registry.management.dto.response.ErrorResponse;
+import platform.qa.registry.management.dto.response.ValidationErrorResponse;
 
 class MasterFormNegativeApiStepsTest {
 
@@ -33,36 +32,20 @@ class MasterFormNegativeApiStepsTest {
 
   @BeforeEach
   void setup() {
+    wireMock.resetAll();
     Service service =
         new Service("http://localhost:" + wireMock.port(), new User("usr", "token123"));
     steps = new MasterFormNegativeApiSteps(service);
   }
 
-  // ----------------------------------------------------------------------
-  // Helper JSON Builders
-  // ----------------------------------------------------------------------
-
-  private String jsonErrorResponse(String msg) throws Exception {
-    return mapper.writeValueAsString(
-        ErrorResponse.builder()
-            .error(
-                ErrorBody.builder()
-                    .traceId("123")
-                    .message(msg)
-                    .code("ERR")
-                    .details("details")
-                    .build())
-            .build());
+  private ValidationErrorResponse buildError(String message, String code) {
+    ValidationErrorResponse error = new ValidationErrorResponse();
+    error.setMessage(message);
+    error.setCode(code);
+    error.setTraceId("123");
+    return error;
   }
 
-  private String jsonErrorBody() throws Exception {
-    return mapper.writeValueAsString(
-        ErrorBody.builder().traceId("321").code("NOT_FOUND").details("missing form").build());
-  }
-
-  // ----------------------------------------------------------------------
-  // 401 — Unauthorized (GET content)
-  // ----------------------------------------------------------------------
   @Test
   void testGetMasterFormUnauthorized() throws Exception {
     stubFor(
@@ -71,17 +54,14 @@ class MasterFormNegativeApiStepsTest {
                 aResponse()
                     .withStatus(HttpStatus.SC_UNAUTHORIZED)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(jsonErrorResponse("unauthorized"))));
+                    .withBody(mapper.writeValueAsString(buildError("unauthorized", "ERR")))));
 
-    ErrorResponse resp = steps.getMasterFormUnauthorized("formA");
+    ValidationErrorResponse resp = steps.getMasterFormUnauthorized("formA");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized");
-    assertThat(resp.getError().getCode()).isEqualTo("ERR");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getCode()).isEqualTo("ERR");
   }
 
-  // ----------------------------------------------------------------------
-  // 404 — Not Found (returns ErrorBody, NOT ErrorResponse)
-  // ----------------------------------------------------------------------
   @Test
   void testGetMasterFormNotFound() throws Exception {
     stubFor(
@@ -90,17 +70,14 @@ class MasterFormNegativeApiStepsTest {
                 aResponse()
                     .withStatus(HttpStatus.SC_NOT_FOUND)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(jsonErrorBody())));
+                    .withBody(mapper.writeValueAsString(buildError("not found", "NOT_FOUND")))));
 
-    ErrorBody body = steps.getMasterFormNotFound("form404");
+    ValidationErrorResponse resp = steps.getMasterFormNotFound("form404");
 
-    assertThat(body.getCode()).isEqualTo("NOT_FOUND");
-    assertThat(body.getDetails()).isEqualTo("missing form");
+    assertThat(resp.getMessage()).isEqualTo("not found");
+    assertThat(resp.getCode()).isEqualTo("NOT_FOUND");
   }
 
-  // ----------------------------------------------------------------------
-  // 401 — Unauthorized on GET form list
-  // ----------------------------------------------------------------------
   @Test
   void testGetMasterFormsUnauthorized() throws Exception {
     stubFor(
@@ -109,16 +86,14 @@ class MasterFormNegativeApiStepsTest {
                 aResponse()
                     .withStatus(HttpStatus.SC_UNAUTHORIZED)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(jsonErrorResponse("unauthorized list"))));
+                    .withBody(mapper.writeValueAsString(buildError("unauthorized list", "ERR")))));
 
-    ErrorResponse resp = steps.getMasterFormsUnauthorized();
+    ValidationErrorResponse resp = steps.getMasterFormsUnauthorized();
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized list");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized list");
+    assertThat(resp.getCode()).isEqualTo("ERR");
   }
 
-  // ----------------------------------------------------------------------
-  // 401 — Unauthorized POST for form creation
-  // ----------------------------------------------------------------------
   @Test
   void testPostMasterFormUnauthorized() throws Exception {
     stubFor(
@@ -127,12 +102,13 @@ class MasterFormNegativeApiStepsTest {
                 aResponse()
                     .withStatus(HttpStatus.SC_UNAUTHORIZED)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(jsonErrorResponse("unauthorized create"))));
+                    .withBody(
+                        mapper.writeValueAsString(buildError("unauthorized create", "ERR")))));
 
-    ErrorResponse resp = steps.postMasterFormUnauthorized("formA");
+    ValidationErrorResponse resp = steps.postMasterFormUnauthorized("formA");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized create");
-
+    assertThat(resp.getMessage()).isEqualTo("unauthorized create");
+    assertThat(resp.getCode()).isEqualTo("ERR");
     wireMock.verify(postRequestedFor(urlEqualTo("/versions/master/forms/formA")));
   }
 }

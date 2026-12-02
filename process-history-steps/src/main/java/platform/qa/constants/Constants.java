@@ -23,8 +23,4 @@ public final class Constants {
     }
 
     public static final String X_ACCESS_TOKEN_HEADER = "X-Access-Token";
-    public static final String COOKIE_HEADER_NAME = "Cookie";
-    public static final String COOKIE_HEADER_VALUE = "XSRF-TOKEN=Token";
-    public static final String XSRF_HEADER_NAME = "X-XSRF-TOKEN";
-    public static final String XSRF_HEADER_VALUE = "Token";
 }

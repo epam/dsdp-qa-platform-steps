@@ -19,10 +19,6 @@ package platform.qa;
 import static io.restassured.RestAssured.config;
 import static io.restassured.RestAssured.given;
 import static io.restassured.config.LogConfig.logConfig;
-import static platform.qa.constants.Constants.COOKIE_HEADER_NAME;
-import static platform.qa.constants.Constants.COOKIE_HEADER_VALUE;
-import static platform.qa.constants.Constants.XSRF_HEADER_NAME;
-import static platform.qa.constants.Constants.XSRF_HEADER_VALUE;
 import static platform.qa.constants.Constants.X_ACCESS_TOKEN_HEADER;
 
 import io.restassured.builder.RequestSpecBuilder;
@@ -37,6 +33,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.apache.http.HttpStatus;
+import platform.qa.rest.utils.CsrfTokenFilter;
 
 @Log4j2
 public class HistoryProcessInstancesApi {
@@ -52,8 +49,7 @@ public class HistoryProcessInstancesApi {
                 .setBaseUri(processHistory.getUrl() + "api/history")
                 .setContentType(ContentType.JSON)
                 .addHeader(X_ACCESS_TOKEN_HEADER, processHistory.getUser().getToken())
-                .addHeader(XSRF_HEADER_NAME, XSRF_HEADER_VALUE)
-                .addHeader(COOKIE_HEADER_NAME, COOKIE_HEADER_VALUE);
+                .addFilter(CsrfTokenFilter.INSTANCE);
 
         requestSpec = requestSpecBuilder.build();
     }

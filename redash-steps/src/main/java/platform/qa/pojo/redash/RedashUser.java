@@ -25,8 +25,8 @@ import platform.qa.entities.IEntity;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RedashUser implements IEntity {
-    private int id;
-    private String name;
-    private String email;
-    private String token;
+  private int id;
+  private String name;
+  private String email;
+  private String token;
 }

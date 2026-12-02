@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
+import platform.qa.rest.utils.CsrfTokenFilter;
 
 @Log4j2
 public class FormManagementProviderApi {
@@ -55,8 +56,7 @@ public class FormManagementProviderApi {
                 .setBaseUri(fmpService.getUrl())
                 .addHeader("Content-Type", "application/json")
                 .addHeader("X-Access-Token", fmpService.getUser().getToken())
-                .addHeader("X-XSRF-TOKEN", "Token")
-                .addHeader("Cookie", "XSRF-TOKEN=Token");
+                .addFilter(CsrfTokenFilter.INSTANCE);
 
         requestSpec = requestSpecBuilder.build();
     }

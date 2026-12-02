@@ -20,6 +20,7 @@ public enum Urls {
     UPDATE_FORM_FOR_SPECIFIC_VERSION("versions/candidates/{id}/forms/{formName}"),
     DELETE_FORM_FOR_SPECIFIC_VERSION("versions/candidates/{id}/forms/{formName}"),
     SUBMIT_VERSION_CANDIDATE("/versions/candidates/{id}/submit"),
+    DECLINE_VERSION_CANDIDATE("/versions/candidates/{id}/decline"),
     GET_CHANGES_VERSION_CANDIDATE("/versions/candidates/{id}/changes"),
 
     //Rebase
@@ -52,6 +53,7 @@ public enum Urls {
     BP_GROUPING_ROLLBACK_FOR_VERSION_CANDIDATE("/versions/candidates/{id}/business-process-groups/rollback"),
     TABLES_ROLLBACK_FOR_VERSION_CANDIDATE("/versions/candidates/{id}/data-model/tables/rollback"),
     TRANSLATION_ROLLBACK_FOR_VERSION_CANDIDATE("/versions/candidates/{id}/i18n/{languageName}/rollback"),
+    SETTINGS_ROLLBACK_FOR_VERSION_CANDIDATE("/versions/candidates/{id}/settings/{settingsFileName}/rollback"),
 
     //Master tables
     GET_TABLES_LIST_FROM_MATER_VERSION("/versions/master/tables"),

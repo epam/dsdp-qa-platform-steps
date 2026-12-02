@@ -2,6 +2,7 @@ package platform.qa.registry.management.steps;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -143,6 +144,7 @@ class MasterFormsApiStepsTest {
         delete(urlEqualTo("/versions/master/forms/toDelete"))
             .willReturn(aResponse().withStatus(HttpStatus.SC_NO_CONTENT)));
 
-    steps.deleteFormInMasterVersion("toDelete", Map.of("h", "v"));
+    assertThatCode(() -> steps.deleteFormInMasterVersion("toDelete", Map.of("h", "v")))
+        .doesNotThrowAnyException();
   }
 }

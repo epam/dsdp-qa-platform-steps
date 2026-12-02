@@ -3,6 +3,7 @@ package platform.qa.notifications.api;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.apache.http.HttpStatus.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatCode;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -40,7 +41,7 @@ class NotificationApiTest {
     User user = new User("usr", "123");
     user.setToken("token123");
     Service service = new Service("http://localhost:" + wireMock.port(), user);
-    api = new NotificationApi(service, service.getUser());
+    api = new NotificationApi(service);
   }
 
   // ------------------------------------------------------------------------------
@@ -141,9 +142,9 @@ class NotificationApiTest {
   // ------------------------------------------------------------------------------
   @Test
   void testAcknowledgeNotification_success() {
-    stubFor(post(urlEqualTo(BASE + "/555/ack")).willReturn(aResponse().withStatus(SC_NO_CONTENT)));
+    stubFor(post(urlEqualTo(BASE + "/555/ack")).willReturn(aResponse().withStatus(SC_OK)));
 
-    api.acknowledgeNotification("555");
+    assertThatCode(() -> api.acknowledgeNotification("555")).doesNotThrowAnyException();
   }
 
   // ------------------------------------------------------------------------------

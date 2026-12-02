@@ -28,6 +28,7 @@
         <module>no-trembita-steps</module>
         <module>keycloak-steps</module>
         <module>excerpt-service-steps</module>
+        <module>bp-settings-steps</module>
     </modules>
 
     <properties>

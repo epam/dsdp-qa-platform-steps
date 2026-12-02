@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import lombok.SneakyThrows;
 import lombok.extern.log4j.Log4j2;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 import platform.qa.entity.ErrorResponse;
 import platform.qa.entity.UploadDocumentResponse;
 
@@ -40,13 +41,16 @@ import platform.qa.entity.UploadDocumentResponse;
 @Log4j2
 public class NewDigitalDocumentServiceApi {
 
+  public static final String APPLICATION_ID = "Application-Id";
+  public static final String DOCUMENT_UPLOADED_SUCCESSFULLY_ID =
+      "Document uploaded successfully, id: {}";
+  public static final String FILENAME = "filename";
   // URI constants
   private static final String UPLOAD_DOCUMENT_URI = "/v1alpha/documents";
   private static final String DOWNLOAD_DOCUMENT_URI = "/v1alpha/documents/{id}";
   private static final String DELETE_DOCUMENT_URI = "/v1alpha/documents/{id}";
   private static final String DOWNLOAD_DOCUMENT_URI_WITHOUT_ID = "/v1alpha/documents";
   private static final String FORM_DATA_CONTENT_TYPE = "multipart/form-data";
-
   private final RequestSpecification requestSpec;
 
   public NewDigitalDocumentServiceApi(Service digitalDocService) {
@@ -60,8 +64,7 @@ public class NewDigitalDocumentServiceApi {
                         .enablePrettyPrinting(Boolean.TRUE)))
         .setBaseUri(digitalDocService.getUrl())
         .addHeader("X-Access-Token", digitalDocService.getUser().getToken())
-        .addHeader("X-XSRF-TOKEN", "Token")
-        .addHeader("Cookie", "XSRF-TOKEN=Token");
+        .addFilter(CsrfTokenFilter.INSTANCE);
 
     requestSpec = requestSpecBuilder.build();
   }
@@ -96,6 +99,31 @@ public class NewDigitalDocumentServiceApi {
     return response;
   }
 
+  @Step("Upload document via v1alpha API with Application-Id header '{applicationId}'")
+  @SneakyThrows
+  public UploadDocumentResponse uploadDocumentWithApplicationId(File file, String applicationId) {
+    log.info(
+        "Upload document using v1alpha API with Application-Id header. file='{}', applicationId='{}'",
+        file.getName(),
+        applicationId);
+
+    UploadDocumentResponse response =
+        given()
+            .spec(requestSpec)
+            .header(APPLICATION_ID, applicationId)
+            .contentType(FORM_DATA_CONTENT_TYPE)
+            .multiPart("file", file, Files.probeContentType(file.toPath()))
+            .when()
+            .post(UPLOAD_DOCUMENT_URI)
+            .then()
+            .statusCode(SC_OK)
+            .extract()
+            .as(UploadDocumentResponse.class);
+
+    log.info(DOCUMENT_UPLOADED_SUCCESSFULLY_ID, response.getId());
+    return response;
+  }
+
   /**
    * Upload document using v1alpha API with custom filename - Success scenario POST
    * /v1alpha/documents
@@ -116,7 +144,7 @@ public class NewDigitalDocumentServiceApi {
             .spec(requestSpec)
             .contentType(FORM_DATA_CONTENT_TYPE)
             .multiPart("file", file, Files.probeContentType(file.toPath()))
-            .multiPart("filename", customFilename)
+            .multiPart(FILENAME, customFilename)
             .when()
             .post(UPLOAD_DOCUMENT_URI)
             .then()
@@ -126,6 +154,44 @@ public class NewDigitalDocumentServiceApi {
 
     log.info(
         "Document uploaded successfully via v1alpha API with custom filename, id: {}",
+        response.getId());
+    return response;
+  }
+
+  /**
+   * Upload document using v1alpha API with custom filename and content type - Success scenario POST
+   * /v1alpha/documents
+   *
+   * @param file File to upload
+   * @param contentType Content type to use for the file part in the multipart request
+   * @param customFilename Custom filename to use for the uploaded file
+   * @return UploadDocumentResponse with id, name, type, checksum, size
+   */
+  @Step(
+      "Upload document with custom filename '{customFilename}' and content type '{contentType}' via v1alpha API")
+  public UploadDocumentResponse uploadDocument(
+      File file, String contentType, String customFilename) {
+    log.info(
+        "Upload document using v1alpha API with custom filename and content type. file='{}', contentType='{}, "
+            + "customFilename='{}''",
+        file.getName(),
+        contentType,
+        customFilename);
+    UploadDocumentResponse response =
+        given()
+            .spec(requestSpec)
+            .contentType(FORM_DATA_CONTENT_TYPE)
+            .multiPart("file", file, contentType)
+            .multiPart(FILENAME, customFilename)
+            .when()
+            .post(UPLOAD_DOCUMENT_URI)
+            .then()
+            .statusCode(SC_OK)
+            .extract()
+            .as(UploadDocumentResponse.class);
+
+    log.info(
+        "Document uploaded successfully via v1alpha API with custom filename and content type, id: {}",
         response.getId());
     return response;
   }
@@ -146,6 +212,112 @@ public class NewDigitalDocumentServiceApi {
         statusCode);
     return given()
         .spec(requestSpec)
+        .contentType(FORM_DATA_CONTENT_TYPE)
+        .multiPart("file", file, Files.probeContentType(file.toPath()))
+        .when()
+        .post(UPLOAD_DOCUMENT_URI)
+        .then()
+        .statusCode(statusCode)
+        .extract()
+        .as(ErrorResponse.class);
+  }
+
+  @Step(
+      "Upload document with custom filename '{customFilename}' and Application-Id '{applicationId}' via v1alpha API")
+  @SneakyThrows
+  public UploadDocumentResponse uploadDocumentWithApplicationId(
+      File file, String applicationId, String customFilename) {
+    log.info(
+        "Upload document with custom filename and Application-Id header. file='{}', "
+            + "applicationId='{}', customFilename='{}'",
+        file.getName(),
+        applicationId,
+        customFilename);
+    UploadDocumentResponse response =
+        given()
+            .spec(requestSpec)
+            .header(APPLICATION_ID, applicationId)
+            .contentType(FORM_DATA_CONTENT_TYPE)
+            .multiPart("file", file, Files.probeContentType(file.toPath()))
+            .multiPart(FILENAME, customFilename)
+            .when()
+            .post(UPLOAD_DOCUMENT_URI)
+            .then()
+            .statusCode(SC_OK)
+            .extract()
+            .as(UploadDocumentResponse.class);
+    log.info(DOCUMENT_UPLOADED_SUCCESSFULLY_ID, response.getId());
+    return response;
+  }
+
+  @Step(
+      "Upload document with content type '{contentType}' and Application-Id '{applicationId}' via v1alpha API")
+  public UploadDocumentResponse uploadDocumentWithApplicationId(
+      File file, String applicationId, String contentType, String customFilename) {
+    log.info(
+        "Upload document with content type, custom filename and Application-Id. file='{}', "
+            + "applicationId='{}', contentType='{}', customFilename='{}'",
+        file.getName(),
+        applicationId,
+        contentType,
+        customFilename);
+    UploadDocumentResponse response =
+        given()
+            .spec(requestSpec)
+            .header(APPLICATION_ID, applicationId)
+            .contentType(FORM_DATA_CONTENT_TYPE)
+            .multiPart("file", file, contentType)
+            .multiPart(FILENAME, customFilename)
+            .when()
+            .post(UPLOAD_DOCUMENT_URI)
+            .then()
+            .statusCode(SC_OK)
+            .extract()
+            .as(UploadDocumentResponse.class);
+    log.info(DOCUMENT_UPLOADED_SUCCESSFULLY_ID, response.getId());
+    return response;
+  }
+
+  @Step(
+      "Upload document with content type '{contentType}' and Application-Id '{applicationId}' via v1alpha API "
+          + "expecting status code {statusCode}")
+  public ErrorResponse uploadDocumentWithApplicationId(
+      File file, String applicationId, String contentType, Integer statusCode) {
+    log.info(
+        "Upload document with content type and Application-Id expecting error. file='{}', "
+            + "applicationId='{}', contentType='{}', expectedStatusCode={}",
+        file.getName(),
+        applicationId,
+        contentType,
+        statusCode);
+    return given()
+        .spec(requestSpec)
+        .header(APPLICATION_ID, applicationId)
+        .contentType(FORM_DATA_CONTENT_TYPE)
+        .multiPart("file", file, contentType)
+        .when()
+        .post(UPLOAD_DOCUMENT_URI)
+        .then()
+        .statusCode(statusCode)
+        .extract()
+        .as(ErrorResponse.class);
+  }
+
+  @Step(
+      "Upload document via v1alpha API with Application-Id '{applicationId}' expecting status code {statusCode}")
+  @SneakyThrows
+  public ErrorResponse uploadDocumentWithApplicationId(
+      File file, String applicationId, Integer statusCode) {
+    log.info(
+        "Upload document expecting error with Application-Id header. file='{}', applicationId='{}', "
+            + "expectedStatusCode={}",
+        file.getName(),
+        applicationId,
+        statusCode);
+
+    return given()
+        .spec(requestSpec)
+        .header(APPLICATION_ID, applicationId)
         .contentType(FORM_DATA_CONTENT_TYPE)
         .multiPart("file", file, Files.probeContentType(file.toPath()))
         .when()
@@ -282,8 +454,7 @@ public class NewDigitalDocumentServiceApi {
    * @param statusCode Expected HTTP status code
    * @return ErrorResponse with error details
    */
-  @Step(
-      "Delete document with ID '{documentId}' via v1alpha API expecting status code {statusCode}")
+  @Step("Delete document with ID '{documentId}' via v1alpha API expecting status code {statusCode}")
   public ErrorResponse deleteDocument(String documentId, Integer statusCode) {
     log.info(
         "Delete document using v1alpha API expecting error. documentId='{}', expectedStatusCode={}",

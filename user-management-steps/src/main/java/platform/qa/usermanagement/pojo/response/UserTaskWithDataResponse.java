@@ -16,69 +16,69 @@
 
 package platform.qa.usermanagement.pojo.response;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserTaskWithDataResponse {
 
-    @JsonProperty("id")
-    private String id;
-    
-    @JsonProperty("taskDefinitionKey")
-    private String taskDefinitionKey;
-    
-    @JsonProperty("name")
-    private String name;
-    
-    @JsonProperty("assignee")
-    private String assignee;
-    
-    @JsonProperty("created")
-    private LocalDateTime created;
-    
-    @JsonProperty("description")
-    private String description;
-    
-    @JsonProperty("processInstanceId")
-    private String processInstanceId;
-    
-    @JsonProperty("rootProcessInstanceId")
-    private String rootProcessInstanceId;
-    
-    @JsonProperty("processDefinitionId")
-    private String processDefinitionId;
-    
-    @JsonProperty("processDefinitionName")
-    private String processDefinitionName;
-    
-    @JsonProperty("formKey")
-    private String formKey;
-    
-    @JsonProperty("esign")
-    private boolean eSign;
-    
-    @JsonProperty("payment")
-    private boolean payment;
-    
-    @JsonProperty("suspended")
-    private boolean suspended;
-    
-    @JsonProperty("formVariables")
-    private Map<String, Object> formVariables;
-    
-    @JsonProperty("signatureValidationPack")
-    private Set<Object> signatureValidationPack;
-    
-    @JsonProperty("data")
-    private Map<String, Object> data;
-}
+  @JsonProperty("id")
+  private String id;
 
+  @JsonProperty("taskDefinitionKey")
+  private String taskDefinitionKey;
+
+  @JsonProperty("name")
+  private String name;
+
+  @JsonProperty("assignee")
+  private String assignee;
+
+  @JsonProperty("created")
+  private LocalDateTime created;
+
+  @JsonProperty("description")
+  private String description;
+
+  @JsonProperty("processInstanceId")
+  private String processInstanceId;
+
+  @JsonProperty("rootProcessInstanceId")
+  private String rootProcessInstanceId;
+
+  @JsonProperty("processDefinitionId")
+  private String processDefinitionId;
+
+  @JsonProperty("processDefinitionName")
+  private String processDefinitionName;
+
+  @JsonProperty("formKey")
+  private String formKey;
+
+  @JsonProperty("eSign")
+  @JsonAlias("esign")
+  private boolean eSign;
+
+  @JsonProperty("payment")
+  private boolean payment;
+
+  @JsonProperty("suspended")
+  private boolean suspended;
+
+  @JsonProperty("formVariables")
+  private Map<String, Object> formVariables;
+
+  @JsonProperty("signatureValidationPack")
+  private Set<Object> signatureValidationPack;
+
+  @JsonProperty("data")
+  private Map<String, Object> data;
+}

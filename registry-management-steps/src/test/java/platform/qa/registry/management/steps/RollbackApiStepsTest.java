@@ -11,7 +11,7 @@ import org.junit.jupiter.api.*;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
 
-public class RollbackApiStepsTest {
+class RollbackApiStepsTest {
 
   private static final ObjectMapper mapper = new ObjectMapper();
   private static WireMockServer wireMock;
@@ -136,5 +136,28 @@ public class RollbackApiStepsTest {
     String result = steps.rollbackTranslation("ua", "123");
 
     assertThat(result).contains("translation rollback OK");
+  }
+
+  // =====================================================================
+  // SETTINGS ROLLBACK — SUCCESS
+  // =====================================================================
+  @Test
+  void testRollbackSettings_success() throws Exception {
+
+    stubFor(
+        post(urlEqualTo("/versions/candidates/123/settings/settings.yml/rollback"))
+            .willReturn(
+                aResponse()
+                    .withStatus(HttpStatus.SC_OK)
+                    .withHeader("Content-Type", "application/json")
+                    .withBody(json("settings rollback OK"))));
+
+    String result = steps.rollbackSettings("settings.yml", "123");
+
+    assertThat(result).contains("settings rollback OK");
+
+    wireMock.verify(
+        postRequestedFor(urlEqualTo("/versions/candidates/123/settings/settings.yml/rollback"))
+            .withHeader("Content-Type", containing("application/json")));
   }
 }

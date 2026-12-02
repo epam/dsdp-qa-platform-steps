@@ -25,5 +25,5 @@ import platform.qa.entities.IEntity;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RedashUserPassword implements IEntity {
-    public String password;
+  private String password;
 }

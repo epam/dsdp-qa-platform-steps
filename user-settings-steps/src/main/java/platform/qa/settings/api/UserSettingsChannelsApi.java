@@ -28,9 +28,13 @@ import platform.qa.settings.pojo.request.OtpData;
 
 public class UserSettingsChannelsApi extends UserSettingsSpecification {
 
+  @SuppressWarnings("java:S1075")
   public static final String ACTIVATE_PATH = "/api/settings/me/channels/%s/activate";
+  @SuppressWarnings("java:S1075")
   public static final String DEACTIVATE_PATH = "/api/settings/me/channels/%s/deactivate";
+  @SuppressWarnings("java:S1075")
   public static final String VALIDATE_PATH = "/api/settings/me/channels/email/validate";
+  @SuppressWarnings("java:S1075")
   public static final String VERIFY_PATH = "/api/settings/me/channels/%s/verify";
 
   public UserSettingsChannelsApi(Service service) {
@@ -53,6 +57,14 @@ public class UserSettingsChannelsApi extends UserSettingsSpecification {
         .post();
   }
 
+  public Response activate(String channelType, OtpData otpData) {
+    return given()
+            .spec(requestSpec)
+            .basePath(String.format(ACTIVATE_PATH, channelType))
+            .body(otpData)
+            .post();
+  }
+
   public Response activate(ChannelType channelType) {
     return given()
         .spec(requestSpec)
@@ -66,6 +78,14 @@ public class UserSettingsChannelsApi extends UserSettingsSpecification {
         .basePath(String.format(DEACTIVATE_PATH, channelType.getType()))
         .body(deactivationReason)
         .post();
+  }
+
+  public Response deactivate(DeactivationReason deactivationReason, String channelType) {
+    return given()
+            .spec(requestSpec)
+            .basePath(String.format(DEACTIVATE_PATH, channelType))
+            .body(deactivationReason)
+            .post();
   }
 
   public <T extends IEntity> Response validate(ChannelType channelType, T channelEntity) {
@@ -94,5 +114,13 @@ public class UserSettingsChannelsApi extends UserSettingsSpecification {
         .basePath(String.format(VERIFY_PATH, channelType.getType()))
         .body(address)
         .post();
+  }
+
+  public Response verify(String channelType, Address address) {
+    return given()
+            .spec(requestSpec)
+            .basePath(String.format(VERIFY_PATH, channelType))
+            .body(address)
+            .post();
   }
 }

@@ -5,11 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import io.restassured.RestAssured;
+import io.restassured.response.Response;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.*;
 import platform.qa.entities.Service;
 import platform.qa.entities.Task;
-import platform.qa.entities.TaskHistory;
 import platform.qa.entities.User;
 
 class TaskApiTest {
@@ -95,19 +96,6 @@ class TaskApiTest {
   }
 
   @Test
-  @SuppressWarnings("deprecation")
-  void testGetTasksHistoryByDefinitionId_success() {
-    stubFor(
-        get(urlPathEqualTo("/api/history/task"))
-            .withQueryParam("processDefinitionId", equalTo("PD3"))
-            .willReturn(okJson("[{\"id\":\"H1\"}]")));
-
-    List<TaskHistory> history = api.getTasksHistoryByDefinitionId("PD3");
-
-    assertThat(history).hasSize(1);
-  }
-
-  @Test
   void testSetTaskAssignee_success() {
     stubFor(post(urlEqualTo("/api/task/TASK1/assignee")).willReturn(noContent()));
 
@@ -126,6 +114,18 @@ class TaskApiTest {
   }
 
   @Test
+  void testClaimTaskByIdForNegativePath_returnsResponseRegardlessOfStatusCode() {
+    stubFor(
+        post(urlEqualTo("/api/task/TASK2/claim"))
+            .willReturn(serverError().withBody("{\"type\":\"NullValueException\"}")));
+
+    Response response = api.claimTaskByIdForNegativePath("TASK2", "user2");
+
+    assertThat(response.getStatusCode()).isEqualTo(500);
+    verify(postRequestedFor(urlEqualTo("/api/task/TASK2/claim")));
+  }
+
+  @Test
   void testCompleteTaskById_success() {
     stubFor(post(urlEqualTo("/api/task/TASK3/complete")).willReturn(noContent()));
 
@@ -135,26 +135,26 @@ class TaskApiTest {
   }
 
   @Test
-  @SuppressWarnings("deprecation")
-  void testGetTasksHistoryByProcessInstanceId_success() {
+  void testCompleteTaskByIdForNegativePath_returnsResponseRegardlessOfStatusCode() {
     stubFor(
-        get(urlPathEqualTo("/api/history/task"))
-            .withQueryParam("processInstanceId", equalTo("PI4"))
-            .willReturn(okJson("[{\"id\":\"H2\"}]")));
+        post(urlEqualTo("/api/task/TASK3/complete"))
+            .willReturn(serverError().withBody("{\"type\":\"NullValueException\"}")));
 
-    List<TaskHistory> history = api.getTasksHistoryByProcessInstanceId("PI4");
+    Response response = api.completeTaskByIdForNegativePath("TASK3");
 
-    assertThat(history).hasSize(1);
+    assertThat(response.getStatusCode()).isEqualTo(500);
+    verify(postRequestedFor(urlEqualTo("/api/task/TASK3/complete")));
   }
 
   @Test
-  @SuppressWarnings("deprecation")
-  void testGetTasksHistory_success() {
-    stubFor(get(urlEqualTo("/api/history/task")).willReturn(okJson("[{\"id\":\"H3\"}]")));
+  void testCompleteTaskByIdWithVariables_success() {
+    stubFor(post(urlEqualTo("/api/task/TASK3/complete")).willReturn(noContent()));
 
-    List<TaskHistory> history = api.getTasksHistory();
+    api.completeTaskById("TASK3", Map.of("myVar", "someValue"));
 
-    assertThat(history).hasSize(1);
+    verify(
+        postRequestedFor(urlEqualTo("/api/task/TASK3/complete"))
+            .withRequestBody(containing("\"myVar\":{\"value\":\"someValue\"}")));
   }
 
   @Test

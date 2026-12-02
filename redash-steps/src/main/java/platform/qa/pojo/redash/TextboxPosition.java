@@ -27,27 +27,27 @@ import platform.qa.entities.IEntity;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TextboxPosition implements IEntity {
-    private boolean autoHeight;
-    private int sizeX;
-    private int sizeY;
-    private int maxSizeY;
-    private int maxSizeX;
-    private int minSizeY;
-    private int minSizeX;
-    private int col;
-    private int row;
+  private boolean autoHeight;
+  private int sizeX;
+  private int sizeY;
+  private int maxSizeY;
+  private int maxSizeX;
+  private int minSizeY;
+  private int minSizeX;
+  private int col;
+  private int row;
 
-    public static TextboxPosition getTextBoxPosition() {
-        return TextboxPosition.builder()
-                .autoHeight(false)
-                .sizeX(3)
-                .sizeY(3)
-                .minSizeX(1)
-                .minSizeY(1)
-                .maxSizeX(1000)
-                .maxSizeY(6)
-                .col(0)
-                .row(0)
-                .build();
-    }
+  public static TextboxPosition getTextBoxPosition() {
+    return TextboxPosition.builder()
+        .autoHeight(false)
+        .sizeX(3)
+        .sizeY(3)
+        .minSizeX(1)
+        .minSizeY(1)
+        .maxSizeX(1000)
+        .maxSizeY(6)
+        .col(0)
+        .row(0)
+        .build();
+  }
 }

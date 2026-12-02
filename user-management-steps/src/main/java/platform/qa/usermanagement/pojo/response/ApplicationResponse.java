@@ -1,9 +1,8 @@
 package platform.qa.usermanagement.pojo.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 @Data
 public class ApplicationResponse {
@@ -15,6 +14,12 @@ public class ApplicationResponse {
 
   @JsonProperty("steps")
   private List<StepInfo> steps;
+
+  @JsonProperty("pollInitialDelay")
+  private Long pollInitialDelay;
+
+  @JsonProperty("pollMaxDelay")
+  private Long pollMaxDelay;
 
   @Data
   public static class StepInfo {

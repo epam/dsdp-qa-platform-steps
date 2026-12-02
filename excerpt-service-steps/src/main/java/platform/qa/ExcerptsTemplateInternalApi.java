@@ -7,11 +7,7 @@ import static org.apache.http.HttpStatus.SC_CREATED;
 import static org.apache.http.HttpStatus.SC_OK;
 import static platform.qa.constants.Constants.CONTENT_TYPE_HEADER;
 import static platform.qa.constants.Constants.CONTENT_TYPE_VALUE;
-import static platform.qa.constants.Constants.COOKIE_HEADER_NAME;
-import static platform.qa.constants.Constants.COOKIE_HEADER_VALUE;
 import static platform.qa.constants.Constants.ID;
-import static platform.qa.constants.Constants.XSRF_HEADER_NAME;
-import static platform.qa.constants.Constants.XSRF_HEADER_VALUE;
 import static platform.qa.constants.Constants.X_ACCESS_TOKEN_HEADER;
 
 import io.qameta.allure.Step;
@@ -22,6 +18,7 @@ import org.apache.http.HttpStatus;
 import platform.qa.entities.Service;
 import platform.qa.pojo.request.ExcerptsTemplateInternalRequest;
 import platform.qa.pojo.response.ExcerptsTemplateInternalResponse;
+import platform.qa.rest.utils.CsrfTokenFilter;
 
 @Log4j2
 public class ExcerptsTemplateInternalApi {
@@ -41,8 +38,7 @@ public class ExcerptsTemplateInternalApi {
         .setBasePath("/internal-api/excerpts")
         .addHeader(CONTENT_TYPE_HEADER, CONTENT_TYPE_VALUE)
         .addHeader(X_ACCESS_TOKEN_HEADER, service.getUser().getToken())
-        .addHeader(XSRF_HEADER_NAME, XSRF_HEADER_VALUE)
-        .addHeader(COOKIE_HEADER_NAME, COOKIE_HEADER_VALUE);
+        .addFilter(CsrfTokenFilter.INSTANCE);
 
     requestSpec = requestSpecBuilder.build();
   }

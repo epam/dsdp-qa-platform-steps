@@ -103,9 +103,7 @@ public class UserProcessMngmServiceApiTest {
 
             // Verify request was made correctly
             verify(postRequestedFor(urlEqualTo("/user-process-management/api/v1alpha/services/" + serviceId + "/applications"))
-                    .withHeader("X-Access-Token", equalTo("test-token-456"))
-                    .withHeader("X-XSRF-TOKEN", equalTo("Token"))
-                    .withHeader("Cookie", equalTo("XSRF-TOKEN=Token")));
+                    .withHeader("X-Access-Token", equalTo("test-token-456")));
         }
 
         @Test

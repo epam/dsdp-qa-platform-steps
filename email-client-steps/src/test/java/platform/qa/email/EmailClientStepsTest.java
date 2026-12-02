@@ -47,7 +47,7 @@ class EmailClientStepsTest {
     when(extractable.body()).thenReturn(response);
     when(response.as(any(TypeRef.class))).thenReturn(mails);
 
-    List<UserMail> result = steps.getAllUserMails(user);
+    List<UserMail> result = steps.getAllUserMails(user.getLogin());
 
     assertThat(result).hasSize(2);
   }
@@ -73,7 +73,7 @@ class EmailClientStepsTest {
     when(extractable.body()).thenReturn(response);
     when(response.as(UserMailMessage.class)).thenReturn(msg);
 
-    UserMailMessage result = steps.getUserMailContent(user, "mail1");
+    UserMailMessage result = steps.getUserMailContent(user.getLogin(), "mail1");
 
     assertThat(result.getBody().getText()).isEqualTo("Hello!");
   }

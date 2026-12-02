@@ -6,13 +6,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import java.util.List;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.*;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
-import platform.qa.registry.management.dto.response.ErrorBody;
-import platform.qa.registry.management.dto.response.ErrorResponse;
+import platform.qa.registry.management.dto.response.ValidationErrorResponse;
 
 class MasterBusinessProcessNegativeApiStepsTest {
 
@@ -34,30 +32,20 @@ class MasterBusinessProcessNegativeApiStepsTest {
 
   @BeforeEach
   void init() {
+    wireMock.resetAll();
     Service service =
         new Service("http://localhost:" + wireMock.port(), new User("usr", "token123"));
     steps = new MasterBusinessProcessNegativeApiSteps(service);
   }
 
-  // --------------------------------------------------------
-  // Helper: JSON error builder
-  // --------------------------------------------------------
-  private String jsonError(String msg) throws Exception {
-    return mapper.writeValueAsString(
-        ErrorResponse.builder()
-            .error(
-                ErrorBody.builder()
-                    .message(msg)
-                    .code("ERR")
-                    .traceId("123")
-                    .details("details")
-                    .build())
-            .build());
+  private ValidationErrorResponse buildError(String message, String code) {
+    ValidationErrorResponse error = new ValidationErrorResponse();
+    error.setMessage(message);
+    error.setCode(code);
+    error.setTraceId("123");
+    return error;
   }
 
-  // --------------------------------------------------------
-  // Unauthorized GET
-  // --------------------------------------------------------
   @Test
   void testGetBusinessProcessContentUnauthorized() throws Exception {
     stubFor(
@@ -66,16 +54,14 @@ class MasterBusinessProcessNegativeApiStepsTest {
                 aResponse()
                     .withStatus(HttpStatus.SC_UNAUTHORIZED)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(jsonError("unauthorized"))));
+                    .withBody(mapper.writeValueAsString(buildError("unauthorized", "ERR")))));
 
-    ErrorResponse resp = steps.getBusinessProcessContentUnauthorized("bp1");
+    ValidationErrorResponse resp = steps.getBusinessProcessContentUnauthorized("bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getCode()).isEqualTo("ERR");
   }
 
-  // --------------------------------------------------------
-  // Not Found GET
-  // --------------------------------------------------------
   @Test
   void testGetBusinessProcessContentNotFound() throws Exception {
     stubFor(
@@ -84,41 +70,27 @@ class MasterBusinessProcessNegativeApiStepsTest {
                 aResponse()
                     .withStatus(HttpStatus.SC_NOT_FOUND)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(jsonError("not found"))));
+                    .withBody(mapper.writeValueAsString(buildError("not found", "NOT_FOUND")))));
 
-    ErrorResponse resp = steps.getBusinessProcessContentNotFound("bp1");
+    ValidationErrorResponse resp = steps.getBusinessProcessContentNotFound("bp1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("not found");
+    assertThat(resp.getMessage()).isEqualTo("not found");
+    assertThat(resp.getCode()).isEqualTo("NOT_FOUND");
   }
 
-  // --------------------------------------------------------
-  // Unauthorized LIST GET
-  // --------------------------------------------------------
   @Test
   void testGetListBusinessProcessContentUnauthorized() throws Exception {
-    List<ErrorResponse> errors =
-        List.of(
-            ErrorResponse.builder()
-                .error(
-                    ErrorBody.builder()
-                        .message("unauthorized list")
-                        .code("ERR")
-                        .traceId("123")
-                        .details("details")
-                        .build())
-                .build());
-
     stubFor(
         get(urlEqualTo("/versions/master/business-processes"))
             .willReturn(
                 aResponse()
                     .withStatus(HttpStatus.SC_UNAUTHORIZED)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(mapper.writeValueAsString(errors))));
+                    .withBody(mapper.writeValueAsString(buildError("unauthorized list", "ERR")))));
 
-    List<ErrorResponse> resp = steps.getListBusinessProcessContentUnauthorized();
+    ValidationErrorResponse resp = steps.getListBusinessProcessContentUnauthorized();
 
-    assertThat(resp).hasSize(1);
-    assertThat(resp.get(0).getError().getMessage()).isEqualTo("unauthorized list");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized list");
+    assertThat(resp.getCode()).isEqualTo("ERR");
   }
 }

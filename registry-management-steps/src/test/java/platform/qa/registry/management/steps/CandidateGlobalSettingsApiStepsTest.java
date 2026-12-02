@@ -11,9 +11,8 @@ import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.*;
 import platform.qa.entities.Service;
 import platform.qa.entities.User;
-import platform.qa.registry.management.dto.response.ErrorBody;
-import platform.qa.registry.management.dto.response.ErrorResponse;
 import platform.qa.registry.management.dto.response.GlobalSettings;
+import platform.qa.registry.management.dto.response.ValidationErrorResponse;
 
 class CandidateGlobalSettingsApiStepsTest {
 
@@ -44,16 +43,11 @@ class CandidateGlobalSettingsApiStepsTest {
   // Helper to generate JSON error
   // -------------------------------------------------------------
   private String jsonError(String msg) throws Exception {
-    return mapper.writeValueAsString(
-        ErrorResponse.builder()
-            .error(
-                ErrorBody.builder()
-                    .message(msg)
-                    .code("ERR")
-                    .traceId("123")
-                    .details("details")
-                    .build())
-            .build());
+    ValidationErrorResponse err = new ValidationErrorResponse();
+    err.setTraceId("123");
+    err.setCode("ERR");
+    err.setMessage(msg);
+    return mapper.writeValueAsString(err);
   }
 
   // =============================================================
@@ -97,9 +91,10 @@ class CandidateGlobalSettingsApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(jsonError("unauthorized"))));
 
-    ErrorResponse resp = steps.getGlobalSettingsUnauthorized("v1");
+    ValidationErrorResponse resp = steps.getGlobalSettingsUnauthorized("v1");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized");
+    assertThat(resp.getCode()).isEqualTo("ERR");
   }
 
   // =============================================================

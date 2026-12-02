@@ -22,14 +22,11 @@ import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import platform.qa.entities.Service;
+import platform.qa.rest.utils.CsrfTokenFilter;
 
 public abstract class UserSettingsSpecification {
 
   protected static final String HEADER_USER_ACCESS_TOKEN_KEYCLOAK = "X-Access-Token";
-  protected static final String HEADER_X_XSRF_TOKEN_NAME = "X-XSRF-TOKEN";
-  protected static final String HEADER_X_XSRF_TOKEN_VALUE = "Token";
-  protected static final String HEADER_COOKIE_NAME = "Cookie";
-  protected static final String HEADER_COOKIE_VALUE = "XSRF-TOKEN=Token";
   protected final RequestSpecification requestSpec;
 
   protected UserSettingsSpecification(Service service) {
@@ -40,8 +37,7 @@ public abstract class UserSettingsSpecification {
             .setContentType(ContentType.JSON)
             .setBaseUri(url)
             .addHeader(HEADER_USER_ACCESS_TOKEN_KEYCLOAK, service.getUser().getToken())
-            .addHeader(HEADER_X_XSRF_TOKEN_NAME, HEADER_X_XSRF_TOKEN_VALUE)
-            .addHeader(HEADER_COOKIE_NAME, HEADER_COOKIE_VALUE)
+            .addFilter(CsrfTokenFilter.INSTANCE)
             .build();
   }
 }

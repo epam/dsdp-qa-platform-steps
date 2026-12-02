@@ -12,14 +12,14 @@ import platform.qa.pojo.request.ExcerptsTemplateInternalRequest;
 import platform.qa.pojo.response.ExcerptsTemplateInternalResponse;
 
 @DisplayName("ExcerptsTemplateInternalApi Integration Tests")
-public class ExcerptsTemplateInternalApiTest {
+class ExcerptsTemplateInternalApiTest {
 
   private static WireMockServer wireMockServer;
   private ExcerptsTemplateInternalApi api;
   private Service service;
 
   @BeforeAll
-  public static void setupClass() {
+  static void setupClass() {
     wireMockServer =
         new WireMockServer(WireMockConfiguration.options().port(8091).bindAddress("localhost"));
     wireMockServer.start();
@@ -27,14 +27,14 @@ public class ExcerptsTemplateInternalApiTest {
   }
 
   @AfterAll
-  public static void tearDownClass() {
+  static void tearDownClass() {
     if (wireMockServer != null) {
       wireMockServer.stop();
     }
   }
 
   @BeforeEach
-  public void setup() {
+  void setup() {
     wireMockServer.resetAll();
     configureFor("localhost", 8091);
 
@@ -52,7 +52,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should create excerpt template successfully")
-    public void shouldCreateExcerptTemplateSuccessfully() {
+    void shouldCreateExcerptTemplateSuccessfully() {
       ExcerptsTemplateInternalRequest request =
           ExcerptsTemplateInternalRequest.builder()
               .templateName("Test Template")
@@ -100,14 +100,12 @@ public class ExcerptsTemplateInternalApiTest {
       verify(
           postRequestedFor(urlPathEqualTo("/internal-api/excerpts"))
               .withHeader("Content-Type", equalTo("application/json"))
-              .withHeader("X-Access-Token", equalTo("test-token-456"))
-              .withHeader("X-XSRF-TOKEN", equalTo("Token"))
-              .withHeader("Cookie", equalTo("XSRF-TOKEN=Token")));
+              .withHeader("X-Access-Token", equalTo("test-token-456")));
     }
 
     @Test
     @DisplayName("Should create excerpt template with minimal data")
-    public void shouldCreateExcerptTemplateWithMinimalData() {
+    void shouldCreateExcerptTemplateWithMinimalData() {
       ExcerptsTemplateInternalRequest request =
           ExcerptsTemplateInternalRequest.builder().templateName("Minimal Template").build();
 
@@ -140,7 +138,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should create excerpt template with different template types")
-    public void shouldCreateExcerptTemplateWithDifferentTemplateTypes() {
+    void shouldCreateExcerptTemplateWithDifferentTemplateTypes() {
       String[] templateTypes = {"HTML", "PDF", "XML", "DOCX"};
 
       for (String templateType : templateTypes) {
@@ -195,7 +193,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should get excerpt template by id successfully")
-    public void shouldGetExcerptTemplateByIdSuccessfully() {
+    void shouldGetExcerptTemplateByIdSuccessfully() {
       String templateId = "template-789";
 
       // Setup WireMock stub
@@ -234,14 +232,12 @@ public class ExcerptsTemplateInternalApiTest {
       // Verify request was made correctly
       verify(
           getRequestedFor(urlPathEqualTo("/internal-api/excerpts/" + templateId))
-              .withHeader("X-Access-Token", equalTo("test-token-456"))
-              .withHeader("X-XSRF-TOKEN", equalTo("Token"))
-              .withHeader("Cookie", equalTo("XSRF-TOKEN=Token")));
+              .withHeader("X-Access-Token", equalTo("test-token-456")));
     }
 
     @Test
     @DisplayName("Should get excerpt template with UUID id")
-    public void shouldGetExcerptTemplateWithUuidId() {
+    void shouldGetExcerptTemplateWithUuidId() {
       String templateId = "550e8400-e29b-41d4-a716-446655440000";
 
       // Setup WireMock stub
@@ -274,7 +270,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should handle empty response fields")
-    public void shouldHandleEmptyResponseFields() {
+    void shouldHandleEmptyResponseFields() {
       String templateId = "empty-fields-template";
 
       // Setup WireMock stub with empty/null fields
@@ -314,7 +310,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should delete excerpt template by id successfully")
-    public void shouldDeleteExcerptTemplateByIdSuccessfully() {
+    void shouldDeleteExcerptTemplateByIdSuccessfully() {
       String templateId = "template-to-delete";
 
       // Setup WireMock stub
@@ -328,14 +324,12 @@ public class ExcerptsTemplateInternalApiTest {
       // Verify request was made correctly
       verify(
           deleteRequestedFor(urlPathEqualTo("/internal-api/excerpts/" + templateId))
-              .withHeader("X-Access-Token", equalTo("test-token-456"))
-              .withHeader("X-XSRF-TOKEN", equalTo("Token"))
-              .withHeader("Cookie", equalTo("XSRF-TOKEN=Token")));
+              .withHeader("X-Access-Token", equalTo("test-token-456")));
     }
 
     @Test
     @DisplayName("Should delete excerpt template with special characters in id")
-    public void shouldDeleteExcerptTemplateWithSpecialCharactersInId() {
+    void shouldDeleteExcerptTemplateWithSpecialCharactersInId() {
       String templateId = "template-with-special-chars-encoded";
 
       // Setup WireMock stub
@@ -352,7 +346,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should delete excerpt template with numeric id")
-    public void shouldDeleteExcerptTemplateWithNumericId() {
+    void shouldDeleteExcerptTemplateWithNumericId() {
       String templateId = "12345";
 
       // Setup WireMock stub
@@ -374,7 +368,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should use correct HTTP methods for all operations")
-    public void shouldUseCorrectHttpMethodsForAllOperations() {
+    void shouldUseCorrectHttpMethodsForAllOperations() {
       String templateId = "method-test-template";
 
       ExcerptsTemplateInternalRequest request =
@@ -414,7 +408,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should include all required headers for create operation")
-    public void shouldIncludeAllRequiredHeadersForCreateOperation() {
+    void shouldIncludeAllRequiredHeadersForCreateOperation() {
       ExcerptsTemplateInternalRequest request =
           ExcerptsTemplateInternalRequest.builder().templateName("Header Test Template").build();
 
@@ -434,9 +428,7 @@ public class ExcerptsTemplateInternalApiTest {
       verify(
           postRequestedFor(urlPathEqualTo("/internal-api/excerpts"))
               .withHeader("Content-Type", equalTo("application/json"))
-              .withHeader("X-Access-Token", equalTo("test-token-456"))
-              .withHeader("X-XSRF-TOKEN", equalTo("Token"))
-              .withHeader("Cookie", equalTo("XSRF-TOKEN=Token")));
+              .withHeader("X-Access-Token", equalTo("test-token-456")));
     }
   }
 
@@ -446,7 +438,7 @@ public class ExcerptsTemplateInternalApiTest {
 
     @Test
     @DisplayName("Should perform complete CRUD operations successfully")
-    public void shouldPerformCompleteCrudOperationsSuccessfully() {
+    void shouldPerformCompleteCrudOperationsSuccessfully() {
       String templateId = "crud-test-template";
 
       ExcerptsTemplateInternalRequest createRequest =

@@ -27,5 +27,5 @@ import platform.qa.entities.IEntity;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreateDashboardRequest implements IEntity {
-    private String name;
+  private String name;
 }

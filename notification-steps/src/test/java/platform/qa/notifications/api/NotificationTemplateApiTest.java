@@ -3,6 +3,7 @@ package platform.qa.notifications.api;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.apache.http.HttpStatus.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -39,7 +40,7 @@ class NotificationTemplateApiTest {
     user.setToken("token123");
 
     Service service = new Service("http://localhost:" + wireMock.port(), user);
-    api = new NotificationTemplateApi(service, service.getUser());
+    api = new NotificationTemplateApi(service);
   }
 
   // ----------------------------------------------------------
@@ -78,7 +79,7 @@ class NotificationTemplateApiTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(mapper.writeValueAsString(payload))));
 
-    api.createOrUpdateNotificationTemplate("sms", "otp", payload);
+    assertDoesNotThrow(() -> api.createOrUpdateNotificationTemplate("sms", "otp", payload));
   }
 
   // ----------------------------------------------------------
@@ -168,6 +169,6 @@ class NotificationTemplateApiTest {
         delete(urlEqualTo("/api/notifications/templates/777"))
             .willReturn(aResponse().withStatus(SC_NO_CONTENT)));
 
-    api.deleteNotificationTemplateWithValidation("777");
+    assertDoesNotThrow(() -> api.deleteNotificationTemplateWithValidation("777"));
   }
 }

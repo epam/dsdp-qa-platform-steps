@@ -15,35 +15,36 @@
  */
 package platform.qa.email;
 
+import static org.apache.http.HttpStatus.SC_OK;
+
 import io.restassured.common.mapper.TypeRef;
+import java.util.List;
 import platform.qa.email.entities.response.UserMail;
 import platform.qa.email.entities.response.UserMailMessage;
 import platform.qa.email.service.EmailService;
-import platform.qa.entities.User;
-
-import java.util.List;
 
 public class EmailClientSteps {
-    private final EmailService emailService;
+  private final EmailService emailService;
 
-    public EmailClientSteps(EmailService emailService) {
-        this.emailService = emailService;
-    }
+  public EmailClientSteps(EmailService emailService) {
+    this.emailService = emailService;
+  }
 
-    public List<UserMail> getAllUserMails(User user) {
-        return emailService.getAllUserMails(user.getLogin())
-                .statusCode(200)
-                .extract()
-                .body()
-                .as(new TypeRef<>() {
-                });
-    }
+  public List<UserMail> getAllUserMails(String userLogin) {
+    return emailService
+        .getAllUserMails(userLogin)
+        .statusCode(SC_OK)
+        .extract()
+        .body()
+        .as(new TypeRef<>() {});
+  }
 
-    public UserMailMessage getUserMailContent(User user, String mailId) {
-        return emailService.getUserMailById(user.getLogin(), mailId)
-                .statusCode(200)
-                .extract()
-                .body()
-                .as(UserMailMessage.class);
-    }
+  public UserMailMessage getUserMailContent(String userLogin, String mailId) {
+    return emailService
+        .getUserMailById(userLogin, mailId)
+        .statusCode(SC_OK)
+        .extract()
+        .body()
+        .as(UserMailMessage.class);
+  }
 }

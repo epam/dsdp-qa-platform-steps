@@ -12,6 +12,7 @@ import platform.qa.entities.Service;
 import platform.qa.entities.User;
 import platform.qa.registry.management.dto.request.CreateVersionCandidateRequest;
 import platform.qa.registry.management.dto.response.*;
+import platform.qa.registry.management.dto.response.ValidationErrorResponse;
 import platform.qa.registry.management.dto.response.unsupported.UnsupportedCreateCandidateRequest;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -45,11 +46,12 @@ public class CandidatesApiStepsTest {
     return mapper.writeValueAsString(obj);
   }
 
-  private ErrorResponse err(String msg) {
-    return ErrorResponse.builder()
-        .error(
-            ErrorBody.builder().message(msg).code("ERR").traceId("123").details("details").build())
-        .build();
+  private ValidationErrorResponse err(String msg) {
+    ValidationErrorResponse e = new ValidationErrorResponse();
+    e.setTraceId("123");
+    e.setCode("ERR");
+    e.setMessage(msg);
+    return e;
   }
 
   private ErrorBody errBody(String msg) {
@@ -88,9 +90,9 @@ public class CandidatesApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(json(err("unauthorized list")))));
 
-    ErrorResponse resp = steps.getCandidatesListUnauthorized();
+    ValidationErrorResponse resp = steps.getCandidatesListUnauthorized();
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized list");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized list");
   }
 
   // =====================================================================
@@ -131,9 +133,9 @@ public class CandidatesApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(json(err("unsupported payload")))));
 
-    ErrorResponse resp = steps.createVersionCandidateUnsupported(req);
+    ValidationErrorResponse resp = steps.createVersionCandidateUnsupported(req);
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unsupported payload");
+    assertThat(resp.getMessage()).isEqualTo("unsupported payload");
   }
 
   @Test
@@ -148,9 +150,9 @@ public class CandidatesApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(json(err("unauthorized create")))));
 
-    ErrorResponse resp = steps.createVersionCandidateUnauthorized(req);
+    ValidationErrorResponse resp = steps.createVersionCandidateUnauthorized(req);
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauthorized create");
+    assertThat(resp.getMessage()).isEqualTo("unauthorized create");
   }
 
   // =====================================================================
@@ -212,9 +214,9 @@ public class CandidatesApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(json(err("not found")))));
 
-    ErrorResponse resp = steps.getVersionCandidateInfoNotFound("99");
+    ValidationErrorResponse resp = steps.getVersionCandidateInfoNotFound("99");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("not found");
+    assertThat(resp.getMessage()).isEqualTo("not found");
   }
 
   @Test
@@ -227,9 +229,9 @@ public class CandidatesApiStepsTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody(json(err("unauth")))));
 
-    ErrorResponse resp = steps.getVersionCandidateInfoUnauthorized("77");
+    ValidationErrorResponse resp = steps.getVersionCandidateInfoUnauthorized("77");
 
-    assertThat(resp.getError().getMessage()).isEqualTo("unauth");
+    assertThat(resp.getMessage()).isEqualTo("unauth");
   }
 
   // =====================================================================
@@ -277,6 +279,24 @@ public class CandidatesApiStepsTest {
     ErrorBody resp = steps.submitChangeForVersionCandidateMergeConflict("55");
 
     assertThat(resp.getMessage()).isEqualTo("conflict");
+  }
+
+  // =====================================================================
+  //                           DECLINE
+  // =====================================================================
+
+  @Test
+  void testDeclineVersionCandidate() {
+    stubFor(
+        post(urlEqualTo("/versions/candidates/42/decline"))
+            .willReturn(
+                aResponse()
+                    .withStatus(HttpStatus.SC_OK)
+                    .withHeader("Content-Type", "application/json")));
+
+    steps.declineVersionCandidate("42");
+
+    wireMock.verify(postRequestedFor(urlEqualTo("/versions/candidates/42/decline")));
   }
 
   // =====================================================================

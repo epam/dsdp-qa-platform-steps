@@ -16,27 +16,26 @@
 
 package platform.qa.pojo.redash;
 
+import java.util.HashMap;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import platform.qa.entities.IEntity;
 
-import java.util.HashMap;
-
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class TextboxOptions implements IEntity {
-    private TextboxPosition position;
-    private boolean isHidden;
-    private HashMap parameterMappings;
+  private TextboxPosition position;
+  private boolean isHidden;
+  private HashMap<String, Object> parameterMappings;
 
-    public static TextboxOptions getTextBoxOptions() {
-        return TextboxOptions.builder()
-                .isHidden(false)
-                .position(TextboxPosition.getTextBoxPosition())
-                .build();
-    }
+  public static TextboxOptions getTextBoxOptions() {
+    return TextboxOptions.builder()
+        .isHidden(false)
+        .position(TextboxPosition.getTextBoxPosition())
+        .build();
+  }
 }
