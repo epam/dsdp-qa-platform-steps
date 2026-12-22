@@ -25,7 +25,7 @@ public class RlsModelApi {
     }
 
     public String createRlsModel(RlsModel rlsModel) {
-        log.info("Створення сутності у таблиці rls_model {}", rlsModel);
+        log.info("Creating rls_model entity {}", rlsModel);
         String id = signatureSteps.signRequest(rlsModel);
 
         String rlsModelId = new RestApiClient(dataFactory, id).post(rlsModel, RLS_MODEL_URL)
@@ -35,39 +35,39 @@ public class RlsModelApi {
     }
 
     public Response createRlsModelForNegativePath(RlsModel rlsModel) {
-        log.info("Створення сутності з 403 помилкою у таблиці rls_model {}", rlsModel);
+        log.info("Creating rls_model entity with 403 error {}", rlsModel);
         String id = signatureSteps.signRequest(rlsModel);
 
         return new RestApiClient(dataFactory, id).postWithError(rlsModel, RLS_MODEL_URL);
     }
 
     public RlsModel getRlsModelById(String rlsModelId) {
-        log.info("Отримання сутності з таблиці rls_model за id = {}", rlsModelId);
+        log.info("Getting rls_model entity by id = {}", rlsModelId);
         return new RestApiClient(dataFactory).get(rlsModelId, RLS_MODEL_URL)
                 .then().statusCode(200).extract().as(RlsModel.class);
     }
 
     public Response getRlsModelByIdForNegativePath(String rlsModelId) {
-        log.info("Отримання сутності з 403 помилкою з таблиці rls_model за id = {}", rlsModelId);
+        log.info("Getting rls_model entity with 403 error by id = {}", rlsModelId);
         return new RestApiClient(dataFactory).getWithError(rlsModelId, RLS_MODEL_URL);
     }
 
     public void updateRlsModelById(String rlsModelId, RlsModel rlsModel) {
-        log.info("Оновлення сутності з таблиці rls_model за id = {}", rlsModelId);
+        log.info("Updating rls_model entity by id = {}", rlsModelId);
         String id = signatureSteps.signRequest(rlsModel);
 
         new RestApiClient(dataFactory, id).put(rlsModelId, rlsModel, RLS_MODEL_URL);
     }
 
     public Response updateRlsModelByIdForNegativePath(String rlsModelId, RlsModel rlsModel) {
-        log.info("Оновлення сутності з 403 помилкою з таблиці rls_model за id = {}", rlsModelId);
+        log.info("Updating rls_model entity with 403 error by id = {}", rlsModelId);
         String id = signatureSteps.signRequest(rlsModel);
 
         return new RestApiClient(dataFactory, id).putWithError(rlsModelId, rlsModel, RLS_MODEL_URL);
     }
 
     public void deleteRlsModelById(String rlsModelId) {
-        log.info("Видалення сутності з таблиці rls_model за id = {}", rlsModelId);
+        log.info("Deleting rls_model entity by id = {}", rlsModelId);
         String id = signatureSteps.signDeleteRequest(rlsModelId);
 
         new RestApiClient(dataFactory, id).delete(rlsModelId, RLS_MODEL_URL);

@@ -58,7 +58,7 @@ public class SignatureSteps {
 
   @SneakyThrows
   public <T> String signRequest(T payload) {
-    log.info("Підписання payload для запиту");
+    log.info("Signing payload for request");
     ObjectMapper objectMapper = new ObjectMapper();
 
     Signature signature = new Signature(objectMapper.writeValueAsString(payload));
@@ -67,7 +67,7 @@ public class SignatureSteps {
 
   @SneakyThrows
   public <T> String signRequestPayloads(T payload) {
-    log.info("Підписання payload для даних тіла повідомлення міжпроцесної взаємодії");
+    log.info("Signing payload for the body of the inter-process communication message");
     ObjectMapper objectMapper = new ObjectMapper();
 
     Signature signature = new Signature(objectMapper.writeValueAsString(payload));
@@ -83,7 +83,7 @@ public class SignatureSteps {
 
   @SneakyThrows
   public String signDeleteRequest(String id) {
-    log.info("Підписання payload для delete запиту");
+    log.info("Signing payload for delete request");
 
     ObjectMapper objectMapper = new ObjectMapper();
     Signature signature = new Signature(objectMapper.writeValueAsString(new SignatureDeleteId(id)));

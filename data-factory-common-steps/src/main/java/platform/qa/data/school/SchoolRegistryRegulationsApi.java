@@ -47,17 +47,17 @@ public class SchoolRegistryRegulationsApi {
     }
 
     public List<EducationalType> getAllEducationalType() {
-        log.info("Отримання типів закладів за назвою");
+        log.info("Getting institution types by name");
         return getEducationsType(Collections.EMPTY_MAP);
     }
 
     public List<EducationalType> getAllEducationalTypeByName(String name) {
-        log.info("Отримання всіх освітніх типів закладів за назвою {}", name);
+        log.info("Getting all educational institution types by name {}", name);
         return getEducationsType(Map.of(EDUCATION_TYPE_NAME, name));
     }
 
     public EducationalType createEducationalType(EducationalType nameEducationalType) {
-        log.info("Отримання всіх освітніх типів закладів за типом {}", nameEducationalType);
+        log.info("Getting all educational institution types by type {}", nameEducationalType);
         String signatureId = this.signatureSteps.signRequest(nameEducationalType);
         String eduTypeId = new RestApiClient(serviceToDataFactory, signatureId).post(nameEducationalType,
                 serviceToDataFactory.getUrl() + BASE_ENDPOINT).body().jsonPath().get(CREATED_ID_TYPE_EDUCATION);
@@ -68,14 +68,14 @@ public class SchoolRegistryRegulationsApi {
     }
 
     public void deleteAllEducationalType() {
-        log.info("Видалення всіх освітніх типів закладів");
+        log.info("Deleting all educational institution types");
         getAllEducationalType().stream()
                 .map(EducationalType::getEduTypeId)
                 .forEach(this::deleteEducationalTypeById);
     }
 
     public void deleteAllEducationalTypeByName(@NonNull String nameEducational) {
-        log.info("Видалення всіх освітніх типів закладів які мають назву {}", nameEducational);
+        log.info("Deleting all educational institution types named {}", nameEducational);
         getAllEducationalType().stream()
                 .filter(el -> el.getName() != null && el.getName().equals(nameEducational))
                 .map(EducationalType::getEduTypeId)
@@ -83,7 +83,7 @@ public class SchoolRegistryRegulationsApi {
     }
 
     public void deleteEducationalTypeById(@NonNull String eduTypeId) {
-        log.info("Видалення освітнього закладу з id: {}", eduTypeId);
+        log.info("Deleting educational institution by id: {}", eduTypeId);
         String signatureId = this.signatureSteps.signDeleteRequest(eduTypeId);
         new RestApiClient(serviceToDataFactory, signatureId).delete(eduTypeId,
                 serviceToDataFactory.getUrl() + BASE_ENDPOINT);

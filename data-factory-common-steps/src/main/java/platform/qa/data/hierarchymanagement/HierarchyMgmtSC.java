@@ -27,7 +27,7 @@ public class HierarchyMgmtSC {
     }
 
     public List<Unit> getAllUnits() {
-        log.info("Отримання інформації по переліку підрозділів з таблиці unit");
+        log.info("Getting list of units from the unit table");
         return getUnits(Collections.EMPTY_MAP);
     }
 
@@ -39,7 +39,7 @@ public class HierarchyMgmtSC {
     }
 
     public List<DocumentRegistration> getAllDocuments() {
-        log.info("Отримання інформації по переліку документів із таблиці document_registration");
+        log.info("Getting list of documents from the document_registration table");
         return getDocuments(Collections.EMPTY_MAP);
     }
 

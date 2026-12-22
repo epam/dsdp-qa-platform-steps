@@ -27,7 +27,7 @@ public class DelegationSC {
     }
 
     public List<DelegationAuthorizedPerson> getAuthPersonsByEdrpou(String organizationEdrpou) {
-        log.info("Запит до delegation_authorized_person");
+        log.info("Request to delegation_authorized_person");
         if (organizationEdrpou == null) return null;
 
         Map<String, String> queryParams = new HashMap<>();
@@ -41,7 +41,7 @@ public class DelegationSC {
 
 
     public String isDelegationAuthPersonExist(String organizationEdrpou, String edrpou, String drfo) {
-        log.info("Запит до is-delegation-authorized-person-exists");
+        log.info("Request to is-delegation-authorized-person-exists");
         if (organizationEdrpou == null || edrpou == null || drfo == null) return null;
 
         Map<String, String> queryParams = new HashMap<>();
@@ -57,7 +57,7 @@ public class DelegationSC {
     }
 
     public List<DelegationLicense> getAllActiveLicensesForOrganization(String organizationEdrpou) {
-        log.info("Запит до get-all-active-licenses-for-organization");
+        log.info("Request to get-all-active-licenses-for-organization");
         if (organizationEdrpou == null) return null;
 
         Map<String, String> queryParams = new HashMap<>();
@@ -70,7 +70,7 @@ public class DelegationSC {
     }
 
     public List<DelegationOrganization> getDelegationOrganizationByEdprou(String organizationEdrpou) {
-        log.info("Запит до get-delegation-organization-by-edrpou");
+        log.info("Request to get-delegation-organization-by-edrpou");
         if (organizationEdrpou == null) return null;
 
         Map<String, String> queryParams = new HashMap<>();

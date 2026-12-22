@@ -147,13 +147,13 @@ class CertifiedLabsSearchConditionsTest {
             .withQueryParam("name", equalTo("держ"))
             .willReturn(okJson("[{\"kopfgId\":\"K1\",\"name\":\"Держ\"}]")));
 
-    List<Kopfg> list = api.kopfgСontainsName("держ");
+    List<Kopfg> list = api.kopfgContainsName("держ");
     assertThat(list).hasSize(1);
   }
 
   @Test
   void testKopfgContainsName_null() {
-    assertThat(api.kopfgСontainsName(null)).isNull();
+    assertThat(api.kopfgContainsName(null)).isNull();
   }
 
   // ---------------------------------------------------------

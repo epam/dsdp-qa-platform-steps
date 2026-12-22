@@ -27,7 +27,7 @@ public class DelegationApi {
     }
 
     public DelegationOrganization getOrganization(String orgId) {
-        log.info("Отримання інформації по організації за id: {}", orgId);
+        log.info("Getting organization information by id: {}", orgId);
         return new RestApiClient(dataFactory)
                 .get(orgId, DELEGATION_ORG_URL)
                 .then()
@@ -37,7 +37,7 @@ public class DelegationApi {
     }
 
     public String createOrganization(DelegationOrganization organization) {
-        log.info("Створення організації та перевірка наявності у головній БД: {}", organization);
+        log.info("Creating organization and verifying its presence in the main DB: {}", organization);
         String id = signatureSteps.signRequest(organization);
 
         return new RestApiClient(dataFactory, id)
@@ -50,14 +50,14 @@ public class DelegationApi {
     }
 
     public void deleteOrganization(String orgId) {
-        log.info("Видалення інформації по організації за id: {}", orgId);
+        log.info("Deleting organization information by id: {}", orgId);
         String signatureId = signatureSteps.signDeleteRequest(orgId);
 
         new RestApiClient(dataFactory, signatureId).delete(orgId, DELEGATION_ORG_URL);
     }
 
     public DelegationLicense getLicense(String licenseId) {
-        log.info("Отримання інформації по ліцензії за id: {}", licenseId);
+        log.info("Getting license information by id: {}", licenseId);
         return new RestApiClient(dataFactory)
                 .get(licenseId, DELEGATION_LICENSE_URL)
                 .then()
@@ -67,7 +67,7 @@ public class DelegationApi {
     }
 
     public String createLicense(DelegationLicense license) {
-        log.info("Створення ліцензії та перевірка наявності у головній БД: {}", license);
+        log.info("Creating license and verifying its presence in the main DB: {}", license);
         String id = signatureSteps.signRequest(license);
 
         return new RestApiClient(dataFactory, id)
@@ -80,14 +80,14 @@ public class DelegationApi {
     }
 
     public void deleteLicense(String licenseId) {
-        log.info("Видалення інформації по ліцензії за id: {}", licenseId);
+        log.info("Deleting license information by id: {}", licenseId);
         String signatureId = signatureSteps.signDeleteRequest(licenseId);
 
         new RestApiClient(dataFactory, signatureId).delete(licenseId, DELEGATION_LICENSE_URL);
     }
 
     public DelegationAuthorizedPerson getAuthPerson(String personId) {
-        log.info("Отримання інформації по уповноваженню користувача за id: {}", personId);
+        log.info("Getting user delegation information by id: {}", personId);
         return new RestApiClient(dataFactory)
                 .get(personId, DELEGATION_AUTH_PERSON_URL)
                 .then()
@@ -97,7 +97,7 @@ public class DelegationApi {
     }
 
     public String createAuthPerson(DelegationAuthorizedPerson person) {
-        log.info("Створення уповноваження користувача та перевірка наявності у головній БД: {}", person);
+        log.info("Creating user delegation and verifying its presence in the main DB: {}", person);
         String id = signatureSteps.signRequest(person);
 
         return new RestApiClient(dataFactory, id)
@@ -110,7 +110,7 @@ public class DelegationApi {
     }
 
     public void deleteAuthPerson(String personId) {
-        log.info("Видалення інформації по уповноваженому користувачу за id: {}", personId);
+        log.info("Deleting authorized user information by id: {}", personId);
         String signatureId = signatureSteps.signDeleteRequest(personId);
 
         new RestApiClient(dataFactory, signatureId).delete(personId, DELEGATION_AUTH_PERSON_URL);

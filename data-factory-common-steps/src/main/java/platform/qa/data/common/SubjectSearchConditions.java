@@ -43,7 +43,7 @@ public class SubjectSearchConditions {
     }
 
     public Subject subjectEqual(String subjectType, String subjectCode) {
-        log.info("Запит до SC subject-equal-subject-type-equal-subject-code");
+        log.info("Request to SC subject-equal-subject-type-equal-subject-code");
         if (subjectType == null || subjectCode == null) {
             return null;
         }
@@ -60,7 +60,7 @@ public class SubjectSearchConditions {
 
 
     public List<SubjectSettings> subjectSettings(String settingsId) {
-        log.info("Запит до SC subject-settings-equal-settings-id");
+        log.info("Request to SC subject-settings-equal-settings-id");
         if (settingsId == null) {
             return null;
         }

@@ -138,12 +138,12 @@ public class OperatorSteps {
     }
 
     public void cleanupEnvironmentWithTekton(Boolean deleteRegulationsGerritRepository) {
-        log.info("Оператор очищує середовище за допомогою pipeline 'cleanup'");
+        log.info("Operator cleans up the environment using the 'cleanup' pipeline");
         getOrchestratorClient().runCleanUpJob(deleteRegulationsGerritRepository);
     }
 
     public void cleanupEnvironment() {
-        log.info("Оператор очищує середовище за допомогою 'cleanup-job'");
+        log.info("Operator cleans up the environment using 'cleanup-job'");
         log.info(jenkins);
 
         var buildId = jenkins.startJob("cleanup-job");
@@ -152,7 +152,7 @@ public class OperatorSteps {
     }
 
     public void cleanupTempDBs() {
-        log.info("Оператор очищує тимчасові БД за допомогою 'cleanup-of-version-candidate-db'");
+        log.info("Operator cleans up temporary DBs using 'cleanup-of-version-candidate-db'");
         log.info(jenkins);
 
         var buildId = jenkins.startJob("cleanup-of-version-candidate-db");
@@ -160,7 +160,7 @@ public class OperatorSteps {
     }
 
     public void waitForPodsToBeReady(List<String> podsToBeReady) {
-        log.info("Оператор очікує готовності поди та її контейнерів: {}", podsToBeReady);
+        log.info("Operator waits for pods and their containers to be ready: {}", podsToBeReady);
         var orchestratorClient = getOrchestratorClient();
 
         await()
@@ -188,7 +188,7 @@ public class OperatorSteps {
     }
 
     public void waitForPodToBeReady(String podLabel) {
-        log.info("Оператор очікує готовності поди та її контейнерів: {}", podLabel);
+        log.info("Operator waits for pods and their containers to be ready: {}", podLabel);
         var client = ocClient;
 
         await()
@@ -227,40 +227,40 @@ public class OperatorSteps {
     }
 
     public JgitClient getInitializedJgitClient(Repository source, Repository destination, List<String> foldersToCopy) {
-        log.info("Оператор загружає дані папок:{} з репозиторію: {} в : {}", foldersToCopy,
+        log.info("Operator loads folder data: {} from repository: {} into: {}", foldersToCopy,
                 source.getUrl(), destination.getUrl());
         return new JgitClient(destination)
                 .takeTestDataFrom(source, foldersToCopy);
     }
 
     public void deploysChangeFromRepository(Repository source, Repository destination, List<String> foldersToCopy) {
-        log.info("Оператор закидує зміни, що містяться у з репозитарію тестових даних {} {}", source, foldersToCopy);
+        log.info("Operator pushes changes from the test data repository {} {}", source, foldersToCopy);
         String changeId = getInitializedJgitClient(source, destination, foldersToCopy)
                 .submitChange();
         deployChange(changeId);
     }
 
     public void deploysChangeFromRepository(Repository source, Repository destination) {
-        log.info("Оператор закидує зміни, що містяться у з репозитарію тестових даних {}", source);
+        log.info("Operator pushes changes from the test data repository {}", source);
         String changeId = getInitializedJgitClient(source, destination, Lists.newArrayList())
                 .submitChange();
         deployChange(changeId);
     }
 
     public void deployChangeToGerrit(JgitClient jgitClient, Git gerritLocal, Git gerritTestDataLocal) {
-        log.info("Оператор загружає зміни з gerrit");
+        log.info("Operator fetches changes from gerrit");
         String changeId = jgitClient.submitChange(gerritLocal, gerritTestDataLocal);
         deployChange(changeId);
     }
 
     public void deployChangeAccess(FilterGerritChanges filterGerritChanges) {
-        log.info("Оператор підтверджує зміни: {}", filterGerritChanges);
+        log.info("Operator confirms changes: {}", filterGerritChanges);
         String changeId = getChangeIdByFilter(filterGerritChanges);
         gerrit.reviewRevisionOneAndSubmit(changeId);
     }
 
     public void verifyJenkinsStatusBuilds(String changeId, String buildUniqueContains) {
-        log.info("Перевірка Jenkins статусу для Merge request з changeId: {}", changeId);
+        log.info("Checking Jenkins status for Merge request with changeId: {}", changeId);
         AtomicReference<List<Messages>> messagesAtomicReference = new AtomicReference<>();
         await()
                 .pollInterval(waitConfiguration.getPoolIntervalTimeout(), waitConfiguration.getPoolIntervalTimeUnit())
@@ -338,7 +338,7 @@ public class OperatorSteps {
 
     public String getVerifiedStatusForChangeById(String changeId) {
         String currentVerifiedStatus;
-        log.info("Очікування отримання статусу verified для change з id {}", changeId);
+        log.info("Waiting for verified status for change with id {}", changeId);
         await()
                 .pollInterval(5, TimeUnit.SECONDS)
                 .atMost(5, TimeUnit.MINUTES)
@@ -362,7 +362,7 @@ public class OperatorSteps {
     }
 
     public void waitForAbortedStatusForChangeById(String changeId) {
-        log.info("Очікування статусу build aborted для change з id {}", changeId);
+        log.info("Waiting for build aborted status for change with id {}", changeId);
         await()
                 .pollInterval(5, TimeUnit.SECONDS)
                 .atMost(3, TimeUnit.MINUTES)
@@ -374,7 +374,7 @@ public class OperatorSteps {
     }
 
     public void waitForUnstableStatusForChangeById(String changeId) {
-        log.info("Очікування статусу build unstable для change з id {}", changeId);
+        log.info("Waiting for build unstable status for change with id {}", changeId);
         await()
                 .pollInterval(5, TimeUnit.SECONDS)
                 .atMost(5, TimeUnit.MINUTES)
@@ -438,37 +438,37 @@ public class OperatorSteps {
     }
 
     public void abortCodeReviewPipelineRunsInTekton() {
-        log.info("Оператор зупиняє всі код ревью пайплайни в Tekton");
+        log.info("Operator stops all code review pipelines in Tekton");
         getOrchestratorClient().abortRegistryRegulationsCodeReviewPipelines();
     }
 
     public void abortBuildPipelineRunsInTekton() {
-        log.info("Оператор зупиняє всі build пайплайни в Tekton");
+        log.info("Operator stops all build pipelines in Tekton");
         getOrchestratorClient().abortRegistryRegulationsBuildPipelines();
     }
 
     public void waitForLatestBuildPipelineRunInTekton() {
-        log.info("Оператор чекає на завершення останнього build пайплайну в Tekton");
+        log.info("Operator waits for the last build pipeline in Tekton to complete");
         getOrchestratorClient().waitForLatestRegistryRegulationsBuildPipelineToBeCompleted();
     }
 
     public void waitForLatestCodeReviewPipelineRunInTekton() {
-        log.info("Оператор чекає на завершення останнього code review пайплайну в Tekton");
+        log.info("Operator waits for the last code review pipeline in Tekton to complete");
         getOrchestratorClient().waitForLatestRegistryRegulationsCodeReviewPipelineToBeCompleted();
     }
 
     public String runHistoryExcerptPipelineAndGetLinkToReport(String uuid, String tableName) {
-        log.info("Оператор запускає history-excerptor пайплайн в Tekton і повертає посилання на отриманий звіт");
+        log.info("Operator runs the history-excerptor pipeline in Tekton and returns the link to the obtained report");
         return getOrchestratorClient().runHistoryExcerptorPipeline(uuid, tableName);
     }
 
     public void runRegistryRegulationsBuildPipeline() {
-        log.info("Оператор запускає build пайплайн в Tekton");
+        log.info("Operator runs the build pipeline in Tekton");
         getOrchestratorClient().runRegistryRegulationsBuildPipeline();
     }
 
     public void runDataModelBuildPipeline() {
-        log.info("Оператор запускає data model build пайплайн в Tekton");
+        log.info("Operator runs the data model build pipeline in Tekton");
         getOrchestratorClient().runDataModelBuildPipeline();
     }
 }

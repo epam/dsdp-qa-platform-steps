@@ -66,7 +66,7 @@ public class CertifiedLabsApi {
     }
 
     public String createLaboratory(Laboratory laboratory) {
-        log.info("Створення лабораторії: {}", laboratory);
+        log.info("Creating laboratory: {}", laboratory);
         String id = signatureSteps.signRequest(laboratory);
 
         return new RestApiClient(dataFactory, id)
@@ -80,7 +80,7 @@ public class CertifiedLabsApi {
 
 
     public String createLaboratory(Laboratory laboratory, String businessProcessId) {
-        log.info("Створення лабораторії {} для БП {}", laboratory, businessProcessId);
+        log.info("Creating laboratory {} for BP {}", laboratory, businessProcessId);
         String id = signatureSteps.signRequest(laboratory);
 
         return new RestApiClient(dataFactory, id, businessProcessId)
@@ -93,7 +93,7 @@ public class CertifiedLabsApi {
     }
 
     public String register(Registration registration) {
-        log.info("Виклик API реєстрації");
+        log.info("Calling registration API");
         String id = signatureSteps.signRequest(registration);
 
         return new RestApiClient(dataFactory, id)
@@ -106,21 +106,21 @@ public class CertifiedLabsApi {
     }
 
     public void deleteLaboratory(String id) {
-        log.info("Виклик API видалення лабораторії");
+        log.info("Calling laboratory deletion API");
         String signatureId = signatureSteps.signDeleteRequest(id);
 
         new RestApiClient(dataFactory, signatureId).delete(id, LABORATORY_URL);
     }
 
     public void deleteRegistration(String id) {
-        log.info("Виклик API видалення реєстрації");
+        log.info("Calling registration deletion API");
         String signatureId = signatureSteps.signDeleteRequest(id);
 
         new RestApiClient(dataFactory, signatureId).delete(id, REGISTRATION_URL);
     }
 
     public String createStaff(Staff staff) {
-        log.info("Виклик API створення персоналу");
+        log.info("Calling staff creation API");
         String id = signatureSteps.signRequest(staff);
 
         return new RestApiClient(dataFactory, id).post(staff, STAFF_URL)
@@ -132,7 +132,7 @@ public class CertifiedLabsApi {
     }
 
     public String createStaff(Staff staff, String businessProcessId) {
-        log.info("Виклик API створення персоналу для БП {}", businessProcessId);
+        log.info("Calling staff creation API for BP {}", businessProcessId);
         String id = signatureSteps.signRequest(staff);
 
         return new RestApiClient(dataFactory, id, businessProcessId).post(staff, STAFF_URL)
@@ -144,14 +144,14 @@ public class CertifiedLabsApi {
     }
 
     public void deleteStaff(String id) {
-        log.info("Виклик API видалення персоналу");
+        log.info("Calling staff deletion API");
         String signatureId = signatureSteps.signDeleteRequest(id);
 
         new RestApiClient(dataFactory, signatureId).delete(id, STAFF_URL);
     }
 
     public Research getResearchById(String id) {
-        log.info("Виклик API отримання research за id");
+        log.info("Calling API to get research by id");
         return new RestApiClient(dataFactory)
                 .get(id, RESEARCH_URL)
                 .then()
@@ -161,7 +161,7 @@ public class CertifiedLabsApi {
     }
 
     public StaffStatusSearch getStaffStatusById(String id) {
-        log.info("Виклик API отримання staff status за id");
+        log.info("Calling API to get staff status by id");
         return new RestApiClient(dataFactory)
                 .get(id, STAFF_STATUS_URL)
                 .then()

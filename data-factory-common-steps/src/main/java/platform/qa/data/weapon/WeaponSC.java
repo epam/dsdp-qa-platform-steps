@@ -23,7 +23,7 @@ public class WeaponSC {
     }
 
     public List<AllOwnersByManufactureYear> getOwnersBySingleManufactureYear(int manufactureYear) {
-        log.info("Запит до all_owners_by_manufacture_year для року: {}", manufactureYear);
+        log.info("Request to all_owners_by_manufacture_year for year: {}", manufactureYear);
 
         Map<String, String> body = new HashMap<>();
         body.put("manufactureYear", String.valueOf(manufactureYear));
@@ -35,7 +35,7 @@ public class WeaponSC {
     }
 
     public List<AllOwnersByManufactureYear> getOwnersBySeveralManufactureYears(List<Integer> manufactureYears) {
-        log.info("Запит до all_owners_by_manufacture_year");
+        log.info("Request to all_owners_by_manufacture_year");
 
         String query = String.valueOf(manufactureYears.stream()
                 .map(year -> "manufactureYear=" + year)

@@ -56,7 +56,7 @@ public class EntityWithGeoTypeApi {
     }
 
     public String createLocation(EntityGeoType location) {
-        log.info("Створення координат: {}", location);
+        log.info("Creating coordinates: {}", location);
 
         String signatureId = this.signatureSteps.signRequest(location);
         return new RestApiClient(serviceToDataFactory, signatureId)
@@ -67,7 +67,7 @@ public class EntityWithGeoTypeApi {
     }
 
     public String createLocation(EntityGeoTypeManyDots location) {
-        log.info("Створення координат GeoTypeManyDots: {}", location);
+        log.info("Creating GeoTypeManyDots coordinates: {}", location);
 
         String signatureId = this.signatureSteps.signRequest(location);
         return new RestApiClient(serviceToDataFactory, signatureId)

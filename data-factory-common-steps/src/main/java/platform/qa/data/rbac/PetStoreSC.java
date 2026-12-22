@@ -21,7 +21,7 @@ public class PetStoreSC {
     }
 
     public List<PetStoreByName> getPetStoresByName(String petStoreName) {
-        log.info("Запит до pet_store_by_name за name: {}", petStoreName);
+        log.info("Request to pet_store_by_name by name: {}", petStoreName);
         Map<String, String> body = new HashMap<>();
         body.put("name", String.valueOf(petStoreName));
 
@@ -32,11 +32,11 @@ public class PetStoreSC {
     }
 
     public Response getPetStoresByNameNegativePath(String petStoreName) {
-        log.info("Запит з отриманням помилки до pet_store_by_name за name: {}", petStoreName);
+        log.info("Request expecting an error from pet_store_by_name by name: {}", petStoreName);
         Map<String, String> body = new HashMap<>();
         body.put("name", String.valueOf(petStoreName));
 
-        log.info("Отримання 403 помилки при виконанні запиту критерія пошуку");
+        log.info("Getting 403 error when executing the search criteria request");
         return new RestApiClient(service).getWithParams(PET_STORE_BY_NAME, body);
     }
 

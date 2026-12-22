@@ -21,7 +21,7 @@ public class PetStoreApi {
     }
 
     public PetStore getPetStoreById(String petStoreId) {
-        log.info("Отримання інформації по сутності у таблиці pet_store за id: {}", petStoreId);
+        log.info("Getting pet_store entity information by id: {}", petStoreId);
         return new RestApiClient(dataFactory)
                 .get(petStoreId, PET_STORE_URL)
                 .then()
@@ -31,7 +31,7 @@ public class PetStoreApi {
     }
 
     public String createPetStore(PetStore petStore) {
-        log.info("Створення сутності у таблиці pet_store: {}", petStore);
+        log.info("Creating pet_store entity: {}", petStore);
         String id = signatureSteps.signRequest(petStore);
 
         return new RestApiClient(dataFactory, id)
@@ -44,14 +44,14 @@ public class PetStoreApi {
     }
 
     public void updatePetStoreById(String petStoreId, PetStore petStoreUpdates) {
-        log.info("Оновлення сутності з таблиці pet_store за id = {}", petStoreId);
+        log.info("Updating pet_store entity by id = {}", petStoreId);
         String id = signatureSteps.signRequest(petStoreUpdates);
 
         new RestApiClient(dataFactory, id).put(petStoreId, petStoreUpdates, PET_STORE_URL);
     }
 
     public void deletePetStoreById(String petStoreId) {
-        log.info("Видалення сутності з таблиці pet store за id: {}", petStoreId);
+        log.info("Deleting pet store entity by id: {}", petStoreId);
         String signatureId = signatureSteps.signDeleteRequest(petStoreId);
 
         new RestApiClient(dataFactory, signatureId).delete(petStoreId, PET_STORE_URL);

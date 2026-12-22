@@ -31,7 +31,7 @@ public class HierarchyMgmtApi {
      * @return a `Unit` object representing the requested unit
      */
     public Unit getUnit(String unitId) {
-        log.info("Отримання інформації по підрозділу за unitId: {}", unitId);
+        log.info("Getting unit information by unitId: {}", unitId);
         return new RestApiClient(dataFactory)
                 .get(unitId, UNIT_URL)
                 .then()
@@ -47,7 +47,7 @@ public class HierarchyMgmtApi {
      * @return id of the newly created unit
      */
     public String createUnit(Unit unit) {
-        log.info("Створення підрозділу та перевірка наявності у головній БД: {}", unit);
+        log.info("Creating unit and verifying its presence in the main DB: {}", unit);
         String id = signatureSteps.signRequest(unit);
 
         return new RestApiClient(dataFactory, id)
@@ -65,7 +65,7 @@ public class HierarchyMgmtApi {
      * @param unitId the ID of the unit to delete
      */
     public void deleteUnit(String unitId) {
-        log.info("Видалення інформації по підрозділу за unitId: {}", unitId);
+        log.info("Deleting unit information by unitId: {}", unitId);
         String signatureId = signatureSteps.signDeleteRequest(unitId);
 
         new RestApiClient(dataFactory, signatureId).delete(unitId, UNIT_URL);
@@ -78,7 +78,7 @@ public class HierarchyMgmtApi {
      * @return the DocumentRegistration object containing information about the registered document
      */
     public DocumentRegistration getDocumentRegistration(String id) {
-        log.info("Отримання інформації по зареєстрованому документу за id: {}", id);
+        log.info("Getting registered document information by id: {}", id);
         return new RestApiClient(dataFactory)
                 .get(id, DOCUMENT_REGISTRATION_URL)
                 .then()
@@ -94,7 +94,7 @@ public class HierarchyMgmtApi {
      * @return the ID of the newly created document registration
      */
     public String createDocumentRegistration(DocumentRegistration doc) {
-        log.info("Створення документу та перевірка наявності у головній БД: {}", doc);
+        log.info("Creating document and verifying its presence in the main DB: {}", doc);
         String id = signatureSteps.signRequest(doc);
 
         return new RestApiClient(dataFactory, id)
@@ -112,7 +112,7 @@ public class HierarchyMgmtApi {
      * @param id the ID of the registered document to delete information for
      */
     public void deleteDocumentRegistration(String id) {
-        log.info("Видалення інформації по документу за id: {}", id);
+        log.info("Deleting document information by id: {}", id);
         String signatureId = signatureSteps.signDeleteRequest(id);
 
         new RestApiClient(dataFactory, signatureId).delete(id, DOCUMENT_REGISTRATION_URL);

@@ -50,7 +50,7 @@ public class CertifiedLabsSearchConditions {
 
     private final String LABORATORY_EQUAL_EDRPOU_NAME_COUNT = "laboratory-equal-edrpou-name-count"; //s20
     private final String LABORATORY_START_WITH_EDRPOU_CONTAINS_NAME = "laboratory-start-with-edrpou-contains-name"; //s1
-    private final String KOATUU_OBL_CONTAINS_NAME = "koatuu-obl-contains-name"; //Область s2
+    private final String KOATUU_OBL_CONTAINS_NAME = "koatuu-obl-contains-name"; //Region s2
     private final String KOATUU_NP_STARTS_WITH_NAME = "koatuu-np-starts-with-name-by-obl"; // s3
     private final String OWNERSHIP_CONTAINS_NAME = "ownership-contains-name"; //s4
     private final String KOPFG_CONTAINS_NAME = "kopfg-contains-name"; //s5
@@ -91,7 +91,7 @@ public class CertifiedLabsSearchConditions {
 
 
     public String laboratoryEqualEdrpouNameCount(String name, String edrpou) {
-        log.info("Запит laboratory-equal-edrpou-name-count");
+        log.info("Request laboratory-equal-edrpou-name-count");
 
         if (name == null || edrpou == null) {
             return null;
@@ -109,7 +109,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Laboratory> laboratoryStartWithEdrpouContainsName(String name, String edrpou) {
-        log.info("Запит до ЄДРПОУ та Назва лабораторії laboratory_start_with_edrpou_contains_name");
+        log.info("Request by EDRPOU and laboratory name: laboratory_start_with_edrpou_contains_name");
 
         if (name == null || edrpou == null) {
             return null;
@@ -127,7 +127,7 @@ public class CertifiedLabsSearchConditions {
 
 
     public List<Koatuu> koatuuOblContainsName(String koatuuName) {
-        log.info("Запит koatuu-obl-contains-name-search");
+        log.info("Request koatuu-obl-contains-name-search");
 
         if (koatuuName == null) {
             return null;
@@ -143,7 +143,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<SearchKoatuuNp> koatuuNpStartsWithName(String koatuLevel, String koatuName) {
-        log.info("Запит до condition oblast koatuu-np-starts-with-name");
+        log.info("Request condition oblast koatuu-np-starts-with-name");
 
         if (koatuLevel == null || koatuName == null) {
             return null;
@@ -160,7 +160,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Ownership> ownershipContainsName(String name) {
-        log.info("Запит до condition oblast ownership-contains-name");
+        log.info("Request condition oblast ownership-contains-name");
 
         if (name == null) {
             return null;
@@ -175,8 +175,8 @@ public class CertifiedLabsSearchConditions {
                 }.getType());
     }
 
-    public List<Kopfg> kopfgСontainsName(String kopfgName) {
-        log.info("Запит до condition oblast kopfg-contains-name");
+    public List<Kopfg> kopfgContainsName(String kopfgName) {
+        log.info("Request condition oblast kopfg-contains-name");
 
         if (kopfgName == null) {
             return null;
@@ -192,7 +192,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<RefusalReason> refusalReasonEqualConstantCode(String constantCode, String name) {
-        log.info("Запит до refusal-reason-equal-constant-code-contains-name");
+        log.info("Request refusal-reason-equal-constant-code-contains-name");
 
         if (constantCode == null || name == null) {
             return null;
@@ -209,7 +209,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<StaffStatusSearch> staffContainsName(String name) {
-        log.info("Запит до staff_contains_name");
+        log.info("Request staff_contains_name");
 
         if (name == null) {
             return null;
@@ -226,7 +226,7 @@ public class CertifiedLabsSearchConditions {
 
 
     public List<StaffStatusSearch> staffEqualConstantCode(String constantCode) {
-        log.info("Запит до staff_equal_constant_code");
+        log.info("Request staff_equal_constant_code");
 
         if (constantCode == null) {
             return null;
@@ -242,7 +242,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Factor> factorLabourContainsName(String name) {
-        log.info("Запит до factor_labour_contains_name");
+        log.info("Request factor_labour_contains_name");
 
         if (name == null) {
             return null;
@@ -258,7 +258,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Factor> factorChemicalObrbContainsName(String name) {
-        log.info("Запит до factor_chemical_obrb_contains_name");
+        log.info("Request factor_chemical_obrb_contains_name");
 
         if (name == null) {
             return null;
@@ -274,7 +274,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Factor> factorChemicalArbitraryContainsName(String name) {
-        log.info("Запит до factor_chemical_arbitrary_contains_name");
+        log.info("Request factor_chemical_arbitrary_contains_name");
 
         if (name == null) {
             return null;
@@ -290,7 +290,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public String factorEqualFactorTypeNameCount(String name) {
-        log.info("Запит до factor_equal_factor_type_name_count");
+        log.info("Request factor_equal_factor_type_name_count");
 
         if (name == null) {
             return null;
@@ -305,7 +305,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Factor> factorChemicalHostContainsName(String name) {
-        log.info("Запит до factor_chemical_host_contains_name");
+        log.info("Request factor_chemical_host_contains_name");
 
         if (name == null) {
             return null;
@@ -322,7 +322,7 @@ public class CertifiedLabsSearchConditions {
 
 
     public List<SolutionType> solutionTypeEqualConstantCode(String constantCode) {
-        log.info("Запит до solution_type_equal_constant_code");
+        log.info("Request solution_type_equal_constant_code");
 
         if (constantCode == null) {
             return null;
@@ -338,7 +338,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Research> researchContainsName(String researchType) {
-        log.info("Запит до research-contains-name");
+        log.info("Request research-contains-name");
 
         if (researchType == null) {
             return null;
@@ -354,7 +354,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<KoatuuSearch> koatuuEqualKoatuuIdName(String koatuuId) {
-        log.info("Запит до koatuu_equal_koatuu_id_name");
+        log.info("Request koatuu_equal_koatuu_id_name");
 
         if (koatuuId == null) {
             return null;
@@ -370,7 +370,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<StaffSearch> staffEqualLaboratoryIdContainsFullName(String laboratoryId, String fullStaffName) {
-        log.info("Запит до staff_equal_laboratory_id_contains_full_name");
+        log.info("Request staff_equal_laboratory_id_contains_full_name");
 
         if (laboratoryId == null || fullStaffName == null) {
             return null;
@@ -387,7 +387,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public String staffEqualLaboratoryIdCount(String laboratoryId) {
-        log.info("Запит до staff_equal_laboratory_id_count");
+        log.info("Request staff_equal_laboratory_id_count");
 
         if (laboratoryId == null) {
             return null;
@@ -402,7 +402,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Factor> factorChemicalHygieneContainsName(String name) {
-        log.info("Запит до factor-chemical-hygiene-contains-name");
+        log.info("Request factor-chemical-hygiene-contains-name");
 
         if (name == null) {
             return null;
@@ -418,7 +418,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Factor> factorBioContainsName(String name) {
-        log.info("Запит до factor-bio-contains-name");
+        log.info("Request factor-bio-contains-name");
 
         if (name == null) {
             return null;
@@ -434,7 +434,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Factor> factorPhysicalContainsName(String name) {
-        log.info("Запит до factor-physical-contains-name");
+        log.info("Request factor-physical-contains-name");
 
         if (name == null) {
             return null;
@@ -450,7 +450,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<ApplicationType> applicationTypeEqualConstantCode(String constantCode) {
-        log.info("Запит до application-type-equal-constant-code");
+        log.info("Request application-type-equal-constant-code");
 
         if (constantCode == null) {
             return null;
@@ -466,7 +466,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<Laboratory> laboratoryEqualSubject(String subjectId) {
-        log.info("Запиту до subject laboratory-equal-subject-id");
+        log.info("Request subject laboratory-equal-subject-id");
 
         if (subjectId == null) {
             return null;
@@ -492,7 +492,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<LaboratorySolutionSearch> lastLaboratorySolution(String laboratoryId) {
-        log.info("Запиту до laboratory last-laboratory-solution");
+        log.info("Request laboratory last-laboratory-solution");
 
         if (laboratoryId == null) {
             return null;
@@ -509,7 +509,7 @@ public class CertifiedLabsSearchConditions {
 
     public List<LaboratorySearch> laboratoryEqualSubjectCodeName(String subjectCode, String subjectType,
             String subjectId) {
-        log.info("Запиту до laboratory laboratory-equal-subject-code-name");
+        log.info("Request laboratory laboratory-equal-subject-code-name");
 
         if (subjectCode == null || subjectType == null) {
             return null;
@@ -527,7 +527,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<RegistrationSearch> registrationEqualLaboratoryIdSolution(String laboratoryId, String solutionCode) {
-        log.info("Запиту до laboratory registration_equal_laboratory_id_solution");
+        log.info("Request laboratory registration_equal_laboratory_id_solution");
 
         if (laboratoryId == null || solutionCode == null) {
             return null;
@@ -544,7 +544,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<RegistrationSearch> registrationEqualLaboratoryIdSolutionWithOneParameters(String laboratoryId) {
-        log.info("Запиту до laboratory registration_equal_laboratory_id_solution");
+        log.info("Request laboratory registration_equal_laboratory_id_solution");
 
         if (laboratoryId == null) {
             return null;
@@ -560,7 +560,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<StaffCsvSearch> staffEqualLaboratoryId(String laboratoryId) {
-        log.info("Запиту до staff staff_equal_laboratory_id");
+        log.info("Request staff staff_equal_laboratory_id");
 
         if (laboratoryId == null) {
             return null;
@@ -576,7 +576,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<StaffSearchTypeIn> staffFindInSalary(String salary) {
-        log.info("Запиту до staff staff_equal_laboratory_id");
+        log.info("Request staff staff_equal_laboratory_id");
 
         if (salary == null) {
             return null;
@@ -591,7 +591,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<StaffSearchTypeNotIn> staffFindNotInSalary(String salary) {
-        log.info("Запиту до staff staff_find_not_in_salary");
+        log.info("Request staff staff_find_not_in_salary");
 
         if (salary == null) {
             return null;
@@ -606,7 +606,7 @@ public class CertifiedLabsSearchConditions {
     }
 
     public List<OwnershipSearchTypeBetween> ownershipFindBetweenCode(String codeFrom, String codeTo) {
-        log.info("Запиту до ownership ownership_find_between_code");
+        log.info("Request ownership ownership_find_between_code");
         if (codeFrom == null || codeTo == null) {
             return null;
         }
